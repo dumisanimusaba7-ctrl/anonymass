@@ -1,4 +1,4 @@
-# Optima Medical Supplies website
+# Optima Industrial Solutions website
 
 Website for **Optima Industrial Solutions Limited, Medical Supplies** (Kitwe, Zambia), built from the 2024 company profile and the Alldit Anti-AI-Slop Guide.
 
@@ -61,7 +61,7 @@ All motion is tied to something the visitor does, and every piece is switched of
 3. **Photo quality.** The product photos were extracted from the PDF and some are small (about 130 to 600px wide). The site never upscales them, but original photos would look sharper. Drop replacements into `src/assets/products/` with the same file names.
 4. **Catalogue labels.** Two photos in the PDF carry the wrong heading. The IV stand and Mayo trolley (page 6, labelled "Autoclaves") are shown as "IV stands and instrument trolleys". The pouch sealers (page 7, labelled "Patient trolleys and plinths") are shown as "Pouch sealers". "Hospital funiture" is spelled correctly on the site.
 5. **Not stated in the profile, so not on the site:** opening hours, years trading, prices, delivery areas, brands carried. Add them to the data files if you want them shown.
-6. **Domain.** When a custom domain is connected in Vercel, set `PUBLIC_SITE_URL` (for example `https://www.optimaindustrial.com`) so canonical links, the sitemap and link previews use it.
+6. **Domain.** The site is built for `https://www.optima-industrial-solutions.com` (set in `astro.config.mjs`). If the address ever changes, set `PUBLIC_SITE_URL` in Vercel and redeploy.
 
 ## Editing content
 
@@ -91,10 +91,35 @@ The tests need a Chromium browser. Run `npx playwright install chromium` once, o
 
 Every page has its own preview card (1200×630 JPEG in `public/og/`) plus Open Graph and Twitter tags, so a link shared on WhatsApp, Facebook, LinkedIn or X shows a picture, title and description.
 
-- Previews need the site's full public address. On Vercel this is picked up automatically from the production domain (the build log prints `[optima] Link previews and canonical URLs use …`). Once a custom domain is connected, add `PUBLIC_SITE_URL` (for example `https://www.optimaindustrial.com`) under **Project Settings → Environment Variables** and redeploy.
-- Share the **production** address (`your-project.vercel.app` or the custom domain). Vercel's preview and deployment URLs are behind Vercel login by default, so WhatsApp and Facebook cannot read them and show no preview.
+- Previews use the site's full address, `https://www.optima-industrial-solutions.com` (the build log prints `[optima] Canonical URLs, sitemap and link previews use …`).
+- Share the **www** address. Vercel's preview and deployment URLs are behind Vercel login by default, so WhatsApp and Facebook cannot read them and show no preview.
 - Apps cache previews. To refresh after a change, paste the link into the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) and press **Scrape Again**. WhatsApp uses the same cache. For LinkedIn use the [Post Inspector](https://www.linkedin.com/post-inspector/).
 - To change the cards, edit the list at the top of `scripts/social.mjs` (or the layout in `scripts/social.html`) and run `node scripts/social.mjs`.
+
+## Google Search Console and ranking for "Optima Industrial Solutions"
+
+### What the site already does
+
+- **One address for everything.** Vercel serves the site on `www.optima-industrial-solutions.com`; the bare domain and `optima-industrial-solutions.vercel.app` redirect there (308). Every canonical link, sitemap entry, structured-data URL and preview card uses the www address, so Google sees one copy of each page.
+- **The name in the places Google weighs most.** Every page title starts or ends with "Optima Industrial Solutions" and stays under 60 characters. The home page title leads with it, the home page text and About heading say it in full, and the header reads "Optima / Industrial Solutions".
+- **Structured data** (JSON-LD on every page): a `LocalBusiness` with the legal name, other names (Optima Industrial Solutions, Optima Medical Supplies...), logo, address in Kitwe, Copperbelt Province, phones, fax, email and the six product departments; a `WebSite` named "Optima Industrial Solutions" (this is the site name Google shows above results); a `WebPage` per page; and a `BreadcrumbList` on every inner page.
+- **Indexing files.** `/sitemap-index.xml` (also served at `/sitemap.xml`) lists the 11 public pages with a last-modified date. `/robots.txt` points to it. The personal quote list (`/quote`) and the 404 page are `noindex`.
+- **Logo and icons** for search results and phones: `logo.png` (512px), `favicon.ico` (16, 32, 48px), `favicon.svg`, 192 and 512px icons, `apple-touch-icon.png` and `site.webmanifest`.
+- **Speed.** Static pages, about 13KB of JavaScript, WebP photos at the right size, and the two fonts the first screen needs are preloaded.
+
+### Steps only you can do (about 20 minutes)
+
+1. **Verify the domain in Search Console.** Go to [search.google.com/search-console](https://search.google.com/search-console), **Add property → Domain**, enter `optima-industrial-solutions.com`. Google gives you a `TXT` record. Add it where the domain's DNS is managed (Vercel → **Domains → optima-industrial-solutions.com → DNS Records** if Vercel manages it, otherwise at your registrar), then press **Verify**. A Domain property covers www, the bare domain and http/https together.
+   - *Alternative:* choose **URL prefix** with `https://www.optima-industrial-solutions.com/`, pick **HTML tag**, copy only the `content="..."` value, add it in Vercel as the environment variable `PUBLIC_GOOGLE_SITE_VERIFICATION` (Production), redeploy, then press **Verify**.
+2. **Submit the sitemap.** In Search Console → **Sitemaps**, enter `sitemap-index.xml` and submit.
+3. **Request indexing of the home page.** Paste `https://www.optima-industrial-solutions.com/` into the URL Inspection bar at the top and press **Request indexing**. Repeat for `/about`, `/contact` and `/products`.
+4. **Create or claim a Google Business Profile** at [business.google.com](https://business.google.com) named **Optima Industrial Solutions Limited**, category *Medical supply store*, with exactly the address and phone on the website (Plot No. 1051, Accra Road, Light Industrial Area, Kitwe; +260 966 897076) and the website `https://www.optima-industrial-solutions.com`. For a search of the company name, this profile is what fills the panel on the right of Google and the map results.
+5. **Bing (optional, 5 minutes).** In [Bing Webmaster Tools](https://www.bing.com/webmasters) choose **Import from Google Search Console**. Bing also feeds DuckDuckGo and Yahoo.
+6. **Link to the site from the company's other pages.** Put `https://www.optima-industrial-solutions.com` on the company's Facebook, LinkedIn and WhatsApp Business profiles, email signatures and the PDF profile. Then add those profile links to `socialProfiles` in `src/data/site.ts`; they are published as `sameAs` in the structured data, which tells Google these are all the same Optima.
+
+### What to expect
+
+No one can promise a #1 position, but for the exact company name a site with matching title, domain, structured data and a verified Business Profile normally ranks first once Google has indexed it, usually within a few days to two weeks of step 3. Other companies called "Optima Industrial Solutions" exist (in the Philippines, Malaysia and Sweden), so people searching from Zambia, or adding "Kitwe" or "Zambia", will see this site first soonest. Check progress in Search Console under **Performance → Search results**, filtered by query.
 
 ## Project structure
 

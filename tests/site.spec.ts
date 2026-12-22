@@ -63,6 +63,69 @@ test('unique titles and descriptions', async ({ page }) => {
   }
 })
 
+test.describe('search engines', () => {
+  const domain = 'https://www.optima-industrial-solutions.com'
+  const indexed = pages.filter((p) => p !== '/quote')
+
+  test('every indexed page: brand in a short title, canonical on the domain, valid structured data', async ({ page }) => {
+    for (const path of indexed) {
+      await page.goto(path)
+      const title = await page.title()
+      expect(title, path).toContain('Optima Industrial Solutions')
+      expect(title.length, `${path} title is ${title.length} chars`).toBeLessThanOrEqual(60)
+      const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? ''
+      expect(description.length, `${path} description`).toBeGreaterThanOrEqual(110)
+      expect(description.length, `${path} description`).toBeLessThanOrEqual(160)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', path === '/' ? `${domain}/` : `${domain}${path}`)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index, follow/)
+
+      const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
+      const data = blocks.map((b) => JSON.parse(b))
+      const graph = data.find((d) => d['@graph'])['@graph']
+      const business = graph.find((n: { '@type': string }) => n['@type'] === 'LocalBusiness')
+      expect(business.name).toBe('Optima Industrial Solutions Limited')
+      expect(business.alternateName).toContain('Optima Industrial Solutions')
+      expect(business.address.addressLocality).toBe('Kitwe')
+      expect(business.logo.url).toBe(`${domain}/logo.png`)
+      expect(graph.find((n: { '@type': string }) => n['@type'] === 'WebSite').name).toBe('Optima Industrial Solutions')
+      if (path !== '/') {
+        const crumbs = data.find((d) => d['@type'] === 'BreadcrumbList')
+        expect(crumbs, `${path} breadcrumbs`).toBeTruthy()
+        expect(crumbs.itemListElement.at(-1).item).toBe(`${domain}${path}`)
+      }
+    }
+  })
+
+  test('home page names the company in visible text', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('main')).toContainText('Optima Industrial Solutions')
+    await page.goto('/about')
+    await expect(page.locator('h1')).toContainText('Optima Industrial Solutions')
+  })
+
+  test('quote list is kept out of the index; sitemap, robots, logo and icons are served', async ({ page, request }) => {
+    await page.goto('/quote')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).toContain(`Sitemap: ${domain}/sitemap-index.xml`)
+    expect(robots).toContain('Disallow: /quote')
+
+    const sitemap = await (await request.get('/sitemap-0.xml')).text()
+    const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
+    expect(locs).not.toContain(`${domain}/quote`)
+    for (const path of indexed) expect(locs).toContain(path === '/' ? `${domain}/` : `${domain}${path}`)
+    expect(sitemap).toContain('<lastmod>')
+
+    for (const file of ['/logo.png', '/favicon.ico', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']) {
+      const res = await request.get(file)
+      expect(res.status(), file).toBe(200)
+    }
+    const manifest = await (await request.get('/site.webmanifest')).json()
+    expect(manifest.name).toBe('Optima Industrial Solutions')
+  })
+})
+
 test('quote list: add from catalogue, count updates, edit and build the message', async ({ browser }) => {
   const ctx = await browser.newContext(phone)
   const page = await ctx.newPage()

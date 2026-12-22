@@ -7,10 +7,17 @@ import { ClientRouter } from 'astro:transitions'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import MobileBar from '../components/MobileBar.astro'
-import { address, company, emails, fax, phones } from '../data/site'
+import { address, company, emails, fax, phones, socialProfiles } from '../data/site'
+import { departments } from '../data/catalogue'
+// Preload the two faces the first screen paints with, so the headline does
+// not wait on CSS to discover them (better LCP).
+import headingFont from '@fontsource/saira-extra-condensed/files/saira-extra-condensed-latin-700-normal.woff2?url'
+import bodyFont from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url'
 
 interface Props {
+  /** Page title. The brand is appended unless the title already leads with it. */
   title: string
+  /** 120 to 160 characters: what the page offers, with the place. */
   description: string
   /** Link-preview card in /public/og (1200×630 JPEG). */
   image?: string
@@ -25,31 +32,89 @@ const {
   title,
   description,
   image = '/og/home.jpg',
-  imageAlt = 'Optima Medical Supplies, Kitwe: ward, theatre and lab supplies',
+  imageAlt = 'Optima Industrial Solutions, Kitwe, Zambia: medical supplies for wards, theatres and labs',
   noindex = false,
   waveOn = 'light',
 } = Astro.props
-const path = Astro.url.pathname.replace(/\/$/, '') || '/'
-const canonical = new URL(path, Astro.site)
-const ogImage = new URL(image, Astro.site)
-const fullTitle = title.includes('Optima') ? title : `${title} | Optima Medical Supplies`
 
-const localBusiness = {
+const site = Astro.site!
+const path = Astro.url.pathname.replace(/\/$/, '') || '/'
+const canonical = new URL(path, site)
+const ogImage = new URL(image, site)
+const fullTitle = title.includes(company.brand) ? title : `${title} | ${company.brand}`
+
+// Search Console / Bing verification: set these in Vercel's environment
+// variables and redeploy. (Verifying the whole domain with a DNS record works
+// too and needs nothing here.)
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION
+
+// One connected graph: the business, the website it owns, and this page.
+// Names, address and contacts are exactly the ones printed on every page.
+const orgId = new URL('/#organization', site).toString()
+const siteId = new URL('/#website', site).toString()
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: company.legalName,
-  description: 'Medical equipment, hospital furniture, consumables and laboratory ware.',
-  url: Astro.site?.toString(),
-  image: ogImage.toString(),
-  telephone: phones[0].display,
-  faxNumber: fax.display,
-  email: emails[0],
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: address.street,
-    addressLocality: address.town,
-    addressCountry: address.countryCode,
-  },
+  '@graph': [
+    {
+      '@type': 'LocalBusiness',
+      '@id': orgId,
+      name: company.legalName,
+      legalName: company.legalName,
+      alternateName: [company.brand, ...company.alternateNames],
+      description:
+        'Medical supplies company in Kitwe, Zambia: medical equipment, hospital furniture, theatre and sterile services equipment, consumables, PPE and laboratory ware.',
+      url: new URL('/', site).toString(),
+      logo: { '@type': 'ImageObject', url: new URL('/logo.png', site).toString(), width: 512, height: 512 },
+      image: new URL('/og/home.jpg', site).toString(),
+      email: emails[0],
+      telephone: phones[0].href.replace('tel:', ''),
+      faxNumber: fax.display.replace(/\s/g, ''),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: address.street,
+        addressLocality: address.town,
+        addressRegion: address.region,
+        addressCountry: address.countryCode,
+      },
+      contactPoint: phones.map((p) => ({
+        '@type': 'ContactPoint',
+        telephone: p.href.replace('tel:', ''),
+        contactType: 'sales',
+        availableLanguage: 'English',
+      })),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Medical supplies',
+        itemListElement: departments.map((d) => ({
+          '@type': 'OfferCatalog',
+          name: d.name,
+          url: new URL(`/products/${d.slug}`, site).toString(),
+        })),
+      },
+      ...(socialProfiles.length ? { sameAs: socialProfiles } : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      url: new URL('/', site).toString(),
+      name: company.brand,
+      alternateName: [company.legalName, 'Optima Medical Supplies'],
+      publisher: { '@id': orgId },
+      inLanguage: 'en-GB',
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical.toString(),
+      name: fullTitle,
+      description,
+      isPartOf: { '@id': siteId },
+      about: { '@id': orgId },
+      primaryImageOfPage: ogImage.toString(),
+      inLanguage: 'en-GB',
+    },
+  ],
 }
 ---
 
@@ -61,15 +126,25 @@ const localBusiness = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+    <meta name="application-name" content={company.brand} />
+    <meta name="apple-mobile-web-app-title" content="Optima" />
     <meta name="theme-color" content="#333399" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Optima Medical Supplies" />
+    <meta property="og:site_name" content={company.brand} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -86,7 +161,7 @@ const localBusiness = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <ClientRouter fallback="animate" />
     <slot name="head" />
   </head>

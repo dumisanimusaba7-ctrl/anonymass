@@ -5,15 +5,27 @@
 
 export const company = {
   legalName: 'Optima Industrial Solutions Limited',
+  /** The name people search for; leads every page title. */
+  brand: 'Optima Industrial Solutions',
   shortName: 'Optima',
   division: 'Medical Supplies',
   profileYear: 2024,
+  /** Other names the company is known by, for search engines. */
+  alternateNames: ['Optima Industrial Solutions Ltd', 'Optima Medical Supplies', 'Optima Kitwe'],
 }
+
+/**
+ * The company's official pages elsewhere (Facebook, LinkedIn, Google Business
+ * Profile...). Search engines use them to tell this Optima apart from other
+ * companies with the same name. Add full https:// links as they are created.
+ */
+export const socialProfiles: string[] = []
 
 export const address = {
   lines: ['Plot No. 1051, Accra Road', 'Light Industrial Area', 'Kitwe, Zambia'],
   street: 'Plot No. 1051, Accra Road, Light Industrial Area',
   town: 'Kitwe',
+  region: 'Copperbelt Province',
   country: 'Zambia',
   countryCode: 'ZM',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Plot 1051 Accra Road, Light Industrial Area, Kitwe, Zambia'),

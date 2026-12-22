@@ -3,7 +3,22 @@ interface Props {
   trail: { href?: string; label: string }[]
 }
 const { trail } = Astro.props
+
+// The same trail as structured data, so search results can show the path.
+const here = Astro.url.pathname.replace(/\/$/, '') || '/'
+const breadcrumbList = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href ?? here, Astro.site).toString(),
+  })),
+}
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbList)} />
 
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol>
