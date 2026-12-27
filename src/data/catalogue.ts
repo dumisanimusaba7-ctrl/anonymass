@@ -316,7 +316,7 @@ export const departments: Department[] = [
   },
   {
     slug: 'laboratory',
-    name: 'Laboratory Ware and Chemicals',
+    name: 'Laboratoryware and Chemicals',
     short: 'Laboratory',
     summary: 'Lab chemicals, glassware and plasticware, listed item by item.',
     intro:
