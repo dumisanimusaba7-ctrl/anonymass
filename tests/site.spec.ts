@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 const pages = [
@@ -17,6 +17,16 @@ const pages = [
 ]
 
 const phone = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }
+
+// WhatsApp buttons open wa.me in a new tab. Answer those requests locally so
+// the tests check the message without needing the internet.
+async function stubWhatsApp(ctx: BrowserContext) {
+  await ctx.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>WhatsApp</title>' }),
+  )
+}
+
+test.beforeEach(async ({ context }) => stubWhatsApp(context))
 
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle')
@@ -126,15 +136,86 @@ test.describe('search engines', () => {
   })
 })
 
+test.describe('home page top', () => {
+  test('white page under the blue header, new headline and WhatsApp Us first', async ({ page }) => {
+    await page.goto('/')
+    await settle(page)
+    const bg = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(await bg('[data-header]')).toBe('rgb(51, 51, 153)')
+    expect(await bg('[data-hero]')).toBe('rgb(255, 255, 255)')
+    await expect(page.locator('h1')).toHaveText(/Premium Medical Suppliers to the\s+Healthcare\s+Industry\./)
+    const actions = page.locator('.hero__actions a')
+    await expect(actions.first()).toHaveText('WhatsApp Us')
+    await expect(actions.first()).toHaveAttribute('href', /^https:\/\/wa\.me\//)
+    await expect(actions.nth(1)).toHaveText('Start a quote list')
+    await expect(actions.nth(1)).toHaveAttribute('href', '/products')
+    await expect(page.getByText('Pick a Department to get a sneak peek.')).toBeVisible()
+  })
+
+  test('no Google Maps links', async ({ page }) => {
+    for (const path of ['/', '/contact']) {
+      await page.goto(path)
+      await expect(page.locator('a[href*="google.com/maps"]')).toHaveCount(0)
+    }
+  })
+
+  test('search: suggestions while typing, Enter opens the filtered products page', async ({ browser }) => {
+    const ctx = await browser.newContext(phone)
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await settle(page)
+    await expect(page.locator('.site-search__examples a').first()).toHaveText(/Medical gowns/)
+    const input = page.getByRole('searchbox', { name: 'Search products' })
+    await input.fill('medical gowns')
+    const results = page.locator('[data-site-search-results] a')
+    await expect(results.first()).toContainText('Surgical Wear')
+    await expect(page.locator('[data-site-search-status]')).toHaveText(/1 result/)
+    await input.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-site-search-panel]')).toBeHidden()
+    await input.fill('pipettes')
+    await expect(results.filter({ hasText: 'Graduated pipettes' })).toHaveCount(1)
+    await input.fill('stethoscope')
+    await expect(page.locator('[data-site-search-all]')).toHaveText(/Ask us about “stethoscope” on WhatsApp/)
+    await input.fill('medical gowns')
+    await input.press('Enter')
+    await expect(page).toHaveURL(/\/products\?q=medical\+gowns/)
+    await expect(page.locator('[data-filter-item]:not([hidden])')).toHaveCount(1)
+    await expect(page.locator('[data-filter-item]:not([hidden]) .plate__label')).toHaveText('Surgical Wear')
+    await ctx.close()
+  })
+})
+
+test('products page leads with surgical wear, infection control, gloves and waste containers, two per row on phones', async ({ browser }) => {
+  const ctx = await browser.newContext(phone)
+  const page = await ctx.newPage()
+  await page.goto('/products')
+  await settle(page)
+  const labels = await page.locator('[data-filter-item] .plate__label').allTextContents()
+  expect(labels.slice(0, 4)).toEqual(['Surgical Wear', 'Infection Control', 'Gloves', 'Medical Waste Containers'])
+  expect(labels).toHaveLength(28)
+  const boxes = await page.locator('[data-filter-item]').evaluateAll((els) => els.slice(0, 4).map((e) => e.getBoundingClientRect().top))
+  expect(boxes[0]).toBe(boxes[1])
+  expect(boxes[2]).toBe(boxes[3])
+  expect(boxes[2]).toBeGreaterThan(boxes[0])
+  await page.goto('/products/theatre')
+  await settle(page)
+  const cells = await page.locator('.plates__cell').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top))
+  expect(cells[0]).toBe(cells[1])
+  await ctx.close()
+})
+
 test('quote list: add from catalogue, count updates, edit and build the message', async ({ browser }) => {
   const ctx = await browser.newContext(phone)
+  await stubWhatsApp(ctx)
   const page = await ctx.newPage()
   await page.goto('/products/consumables')
   await settle(page)
   const gloves = page.getByRole('button', { name: /Add to quote: Gloves/ })
   await gloves.click()
   await expect(gloves).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: /Add to quote: Medical gauze and bandages/ }).click()
+  await page.getByRole('button', { name: /Add to quote: Medical Gauze and Bandages/ }).click()
   await expect(page.locator('.mobile-bar [data-quote-count]')).toHaveText('2')
 
   // Lab items are ticked one by one
@@ -208,11 +289,11 @@ test('home department tabs work with mouse and keyboard', async ({ page }) => {
   const panel = (slug: string) => page.locator(`#panel-${slug}`)
   await expect(panel('diagnostics')).toBeVisible()
   await expect(panel('theatre')).toBeHidden()
-  await page.getByRole('tab', { name: /Theatre and surgery/ }).click()
+  await page.getByRole('tab', { name: /Theatre and Surgery/ }).click()
   await expect(panel('theatre')).toBeVisible()
   await expect(panel('diagnostics')).toBeHidden()
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: /Wards and patient care/ })).toBeFocused()
+  await expect(page.getByRole('tab', { name: /Wards and Patient Care/ })).toBeFocused()
   await expect(panel('wards')).toBeVisible()
 })
 
@@ -289,7 +370,7 @@ test('department row on phones: active tab centred, marker and rail shown', asyn
   await settle(page)
   const track = page.locator('.depts__tabs')
   await expect(page.locator('.depts__rail')).toBeVisible()
-  await page.getByRole('tab', { name: /Sterile services and storage/ }).click()
+  await page.getByRole('tab', { name: /Sterile Services and Storage/ }).click()
   await page.waitForTimeout(700)
   const centred = await page.evaluate(() => {
     const t = document.querySelector('.depts__tabs')!.getBoundingClientRect()

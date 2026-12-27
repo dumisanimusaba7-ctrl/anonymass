@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 import Base from '../layouts/Base.astro'
 import Mark from '../components/Mark.astro'
 import QuotePreview from '../components/QuotePreview.astro'
+import SiteSearch from '../components/SiteSearch.astro'
 import { categoryCount, departmentBySlug, departments, labItemCount } from '../data/catalogue'
 import { address, emails, phones, whatsappLink } from '../data/site'
 
@@ -14,15 +15,15 @@ import pouchSealer from '../assets/products/pouch-sealer.jpg'
 import autoclave from '../assets/products/autoclave.jpg'
 import sterileShelving from '../assets/products/sterile-shelving.jpg'
 
-// "one list." is the highlighted phrase, so it rises as a single unit.
-const highlight = 'one list.'
-const headline = ['Send', highlight, ...'Equip the ward, the theatre and the lab.'.split(' ')]
+// One highlighted word per screen (red), rising with the rest of the headline.
+const highlight = 'Healthcare'
+const headline = 'Premium Medical Suppliers to the Healthcare Industry.'.split(' ')
 const lab = departmentBySlug('laboratory')!
 const stations = [
-  { step: 'Pack', name: 'Packing tables', image: packingTable, alt: 'Stainless packing table' },
-  { step: 'Seal', name: 'Pouch sealers', image: pouchSealer, alt: 'Continuous pouch sealer' },
+  { step: 'Pack', name: 'Packing Tables', image: packingTable, alt: 'Stainless packing table' },
+  { step: 'Seal', name: 'Pouch Sealers', image: pouchSealer, alt: 'Continuous pouch sealer' },
   { step: 'Sterilise', name: 'Autoclaves', image: autoclave, alt: 'Floor-standing autoclave' },
-  { step: 'Store', name: 'Sterile shelving', image: sterileShelving, alt: 'Wire shelving on castors' },
+  { step: 'Store', name: 'Sterile Shelving', image: sterileShelving, alt: 'Wire shelving on castors' },
 ]
 ---
 
@@ -31,7 +32,10 @@ const stations = [
   description="Optima Industrial Solutions, Kitwe: medical equipment, hospital furniture, theatre, sterile services and lab supplies for Zambia. Get a quote on WhatsApp."
 >
   <!-- Hero -->
-  <section class="hero on-indigo" data-hero>
+  <section class="hero" data-hero>
+    <div class="container hero__search">
+      <SiteSearch />
+    </div>
     <div class="container hero__grid">
       <div class="hero__copy">
         <p class="eyebrow">Medical supplies · Kitwe, Zambia</p>
@@ -59,10 +63,11 @@ const stations = [
           send us the list, and we reply with a quote.
         </p>
         <div class="hero__actions">
-          <a class="btn btn--quote" href="/products">Start a quote list</a>
-          <a class="btn btn--outline-light" href={whatsappLink('Hello Optima, I would like a quote for:')}>
-            WhatsApp us
+          <a class="btn btn--quote" href={whatsappLink('Hello Optima, I would like a quote for:')}>
+            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9.2 8.6c.2-.4.6-.4.8 0l.6 1.3c.1.3 0 .5-.2.7l-.4.4a5 5 0 0 0 2.6 2.6l.4-.4c.2-.2.5-.3.7-.2l1.3.6c.4.2.4.6 0 .8-.5.4-1.1.7-1.8.6a6.4 6.4 0 0 1-4.6-4.6c-.1-.7.2-1.3.6-1.8z" fill="currentColor"></path></svg>
+            WhatsApp Us
           </a>
+          <a class="btn btn--outline" href="/products">Start a quote list</a>
         </div>
         <p class="hero__call">Prefer to call? <a href={phones[0].href}>{phones[0].display}</a></p>
       </div>
@@ -77,7 +82,9 @@ const stations = [
         <div class="lens lens--contain lens--c" data-lens>
           <Image src={hospitalFurniture} alt="" widths={[200, 360]} sizes="(min-width: 1024px) 180px, 28vw" loading="eager" />
         </div>
-        <Mark size={240} class="hero__mark" id="hero-mark" />
+        <div class="hero__badge">
+          <Mark size={240} class="hero__mark" id="hero-mark" />
+        </div>
       </div>
     </div>
   </section>
@@ -89,7 +96,7 @@ const stations = [
         <h2 id="depts-title">What we supply</h2>
         <p class="lead">
           <span class="text-red" data-count-to={categoryCount}>{categoryCount}</span> product categories in six departments, from our 2024
-          company profile. Pick a department to see what's in it.
+          company profile. Pick a Department to get a sneak peek.
         </p>
       </div>
 
@@ -256,9 +263,6 @@ const stations = [
         <address class="contact-band__address">
           {address.lines.map((l) => <span>{l}</span>)}
         </address>
-        <a class="link-arrow" href={address.mapsUrl} target="_blank" rel="noopener">
-          <span class="link-arrow__text">Open in Google Maps</span><span aria-hidden="true">↗</span>
-        </a>
       </div>
       <ul class="contact-band__list">
         {
@@ -286,11 +290,21 @@ const stations = [
   /* ---------------------------------------------------------------- hero */
   .hero {
     overflow: hidden;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .hero__search {
+    padding-top: var(--s-5);
+  }
+  @media (min-width: 1024px) {
+    .hero__search {
+      padding-top: var(--s-6);
+    }
   }
   .hero__grid {
     display: grid;
     gap: var(--s-7);
-    padding-block: var(--s-7) var(--s-8);
+    padding-block: var(--s-6) var(--s-8);
   }
   @media (min-width: 1024px) {
     .hero__grid {
@@ -302,6 +316,12 @@ const stations = [
   }
   .hero h1 {
     max-width: 13ch;
+    color: var(--navy);
+  }
+  @media (min-width: 1024px) {
+    .hero h1 {
+      max-width: 17ch;
+    }
   }
   /* Headline: each word rises out of its own line box, once, on arrival. */
   .split__w {
@@ -327,7 +347,7 @@ const stations = [
   }
   .hero .lead {
     margin-top: var(--s-5);
-    color: #e6e7f5;
+    color: var(--muted);
   }
   .hero__actions {
     display: flex;
@@ -342,11 +362,16 @@ const stations = [
   }
   .hero__call {
     margin-top: var(--s-4);
-    color: var(--on-indigo-muted);
+    color: var(--muted);
   }
   .hero__call a {
-    color: #fff;
+    color: var(--navy);
     font-weight: 600;
+  }
+  .btn__icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
   }
 
   .hero__visual {
@@ -360,12 +385,21 @@ const stations = [
       width: min(86vw, 400px);
     }
   }
-  .hero__visual :global(.hero__mark) {
+  /* The mark always sits on the brand indigo, as in the company profile. */
+  .hero__badge {
     position: absolute;
     width: 38%;
-    height: auto;
+    aspect-ratio: 1;
     left: 0;
     top: 2%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--indigo);
+  }
+  .hero__badge :global(.hero__mark) {
+    width: 64%;
+    height: auto;
   }
 
   .lens--a {

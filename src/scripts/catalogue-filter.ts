@@ -1,5 +1,6 @@
 import { onPage, reducedMotion } from './motion'
 import { whatsappLink } from '../data/site'
+import { searchWords } from './search-words'
 
 // Product index filtering. Matching tiles slide into their new places (FLIP)
 // instead of jumping; newly shown tiles fade in. State lives in the URL so a
@@ -23,7 +24,7 @@ onPage(() => {
 
   function apply(animate: boolean) {
     const q = search.value.trim().toLowerCase()
-    const words = q.split(/\s+/).filter(Boolean)
+    const words = searchWords(q)
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.dept === dept)))
 
     const before = new Map(items.filter((el) => !el.hidden).map((el) => [el, el.getBoundingClientRect()]))

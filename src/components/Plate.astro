@@ -26,7 +26,7 @@ const maxWidth = Math.round(category.image.width * 1.5)
       src={category.image}
       alt={category.alt}
       widths={[240, 360, 480, Math.min(720, category.image.width)].filter((w) => w <= category.image.width)}
-      sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
+      sizes="(min-width: 1024px) 360px, 46vw"
       loading={eager ? 'eager' : 'lazy'}
       style={`--max-w:${maxWidth}px`}
     />

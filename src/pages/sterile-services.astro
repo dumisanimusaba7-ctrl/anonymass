@@ -42,7 +42,7 @@ const extras = [cat('stainless-furniture'), cat('medical-fridges')]
   imageAlt="Optima Industrial Solutions: sterile services equipment and autoclave maintenance"
   description="Packing tables, pouch sealers, autoclaves and sterile shelving for sterile services departments, plus autoclave installation and maintenance in Kitwe, Zambia."
 >
-  <section class="ss-hero on-indigo">
+  <section class="ss-hero page-hero">
     <div class="container ss-hero__grid">
       <div>
         <Breadcrumbs trail={[{ href: '/', label: 'Home' }, { label: 'Sterile services' }]} />
@@ -51,10 +51,10 @@ const extras = [cat('stainless-furniture'), cat('medical-fridges')]
           Optima supplies the equipment for each step of a sterile services room, and installs and maintains autoclaves.
         </p>
         <div class="ss-hero__actions">
-          <a class="btn btn--light" href={whatsappLink('Hello Optima, I would like to book an autoclave visit for: ')}>
+          <a class="btn" href={whatsappLink('Hello Optima, I would like to book an autoclave visit for: ')}>
             Book an autoclave visit
           </a>
-          <a class="btn btn--outline-light" href="#flow">See each step</a>
+          <a class="btn btn--outline" href="#flow">See each step</a>
         </div>
       </div>
       <div class={`lens lens--${d.fit} ss-hero__lens`} transition:name="dept-img-sterile-services">
@@ -137,15 +137,6 @@ const extras = [cat('stainless-furniture'), cat('medical-fridges')]
   .ss-hero {
     padding-block: var(--s-6) var(--s-8);
   }
-  .ss-hero :global(.crumbs) {
-    --muted: var(--on-indigo-muted);
-  }
-  .ss-hero :global(.crumbs a) {
-    color: #fff;
-  }
-  .ss-hero :global(.crumbs li + li::before) {
-    color: var(--on-indigo-muted);
-  }
   .ss-hero__grid {
     display: grid;
     gap: var(--s-7);
@@ -161,7 +152,6 @@ const extras = [cat('stainless-furniture'), cat('medical-fridges')]
   }
   .ss-hero .lead {
     margin-top: var(--s-4);
-    color: #e6e7f5;
   }
   .ss-hero__actions {
     display: flex;

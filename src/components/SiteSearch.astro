@@ -1,0 +1,336 @@
+---
+// Product search at the top of the home page. Typing shows matching
+// categories and lab items straight away; Enter (or Search) opens the full
+// products page filtered by the same words. Works without JavaScript: the
+// form simply goes to /products?q=…, and the example chips are plain links.
+import { getImage } from 'astro:assets'
+import { allCategories, searchText } from '../data/catalogue'
+
+const thumbs = new Map(
+  await Promise.all(
+    allCategories.map(async (c) => [c.slug, (await getImage({ src: c.image, width: 96, format: 'webp' })).src] as const),
+  ),
+)
+
+// Compact index for the live suggestions: n name, d where it lives, u link, t search text, i thumbnail.
+const index = [
+  ...allCategories.map((c) => ({
+    n: c.name,
+    d: c.department.name,
+    u: `/products/${c.department.slug}#${c.slug}`,
+    t: searchText(c),
+    i: thumbs.get(c.slug)!,
+  })),
+  ...allCategories.flatMap((c) =>
+    (c.items ?? []).map((item) => ({
+      n: item,
+      d: c.name,
+      u: `/products/${c.department.slug}#${c.slug}`,
+      t: `${item} ${c.name}`.toLowerCase(),
+      i: thumbs.get(c.slug)!,
+    })),
+  ),
+]
+
+// What people can search for, shown as small product chips under the field.
+const examples = [
+  { label: 'Medical gowns', slug: 'surgical-wear' },
+  { label: 'Gloves', slug: 'gloves' },
+  { label: 'Infection control', slug: 'infection-control' },
+  { label: 'Waste bins', slug: 'medical-waste-containers' },
+  { label: 'Autoclaves', slug: 'autoclaves' },
+  { label: 'Hospital beds', slug: 'hospital-furniture' },
+]
+// Typed into the placeholder once on arrival, ending on the first example.
+const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
+---
+
+<form class="site-search" role="search" action="/products" method="get" data-site-search data-typed={typed.join('|')}>
+  <div class="site-search__bar">
+    <label class="site-search__field">
+      <span class="visually-hidden">Search products</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+      <input
+        type="search"
+        name="q"
+        placeholder="Search e.g. medical gowns"
+        autocomplete="off"
+        enterkeyhint="search"
+        data-site-search-input
+      />
+    </label>
+    <button type="submit" class="site-search__go">
+      <span class="site-search__go-text">Search</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+
+  <div class="site-search__panel" data-site-search-panel hidden>
+    <ul class="site-search__results" data-site-search-results></ul>
+    <a class="site-search__all" href="/products" data-site-search-all>See all results</a>
+  </div>
+  <p class="visually-hidden" role="status" data-site-search-status></p>
+
+  <div class="site-search__examples">
+    <span class="site-search__try" id="site-search-try">Popular searches</span>
+    <ul aria-labelledby="site-search-try">
+      {
+        examples.map((e) => (
+          <li>
+            <a href={`/products?q=${encodeURIComponent(e.label.toLowerCase())}`}>
+              <img src={thumbs.get(e.slug)} alt="" width="28" height="28" loading="lazy" decoding="async" />
+              {e.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <script type="application/json" data-site-search-index set:html={JSON.stringify(index)} />
+</form>
+
+<script>
+  import '../scripts/site-search'
+</script>
+
+<style>
+  .site-search {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    max-width: 720px;
+  }
+  .site-search__bar {
+    display: flex;
+    gap: var(--s-2);
+  }
+  .site-search__field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .site-search__field svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--indigo);
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .site-search__field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--s-3) 0 44px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-2);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .site-search__field input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .site-search__field input:hover {
+    border-color: var(--indigo);
+  }
+  .site-search__field input:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--indigo);
+  }
+  .site-search__go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0 var(--s-5);
+    border: 0;
+    border-radius: var(--r-2);
+    background: var(--indigo);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .site-search__go:hover {
+    background: var(--indigo-800);
+  }
+  .site-search__go svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 479px) {
+    .site-search__go {
+      padding: 0;
+    }
+    .site-search__go-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  /* Live suggestions */
+  .site-search__panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(52px + var(--s-2));
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-2);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+  .site-search__results {
+    list-style: none;
+    margin: 0;
+    padding: var(--s-1) 0;
+  }
+  .site-search__results :global(a) {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .site-search__results :global(a:hover),
+  .site-search__results :global(a:focus-visible) {
+    background: var(--sky-100);
+    outline-offset: -2px;
+  }
+  .site-search__results :global(img) {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: var(--r-1);
+    background: #fff;
+    border: 1px solid var(--border);
+  }
+  .site-search__results :global(strong) {
+    display: block;
+    color: var(--navy);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .site-search__results :global(small) {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .site-search__all {
+    display: block;
+    padding: var(--s-3) var(--s-4);
+    border-top: 1px solid var(--border);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* Example chips: what can be searched for */
+  .site-search__examples {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .site-search__try {
+    flex: none;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .site-search__examples ul {
+    display: flex;
+    gap: var(--s-2);
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .site-search__examples ul::-webkit-scrollbar {
+    display: none;
+  }
+  .site-search__examples li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .site-search__examples a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 40px;
+    padding: 4px var(--s-3) 4px 5px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--navy);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color var(--dur-1) var(--ease-out),
+      background-color var(--dur-1) var(--ease-out);
+  }
+  .site-search__examples a:hover {
+    border-color: var(--indigo);
+    background: var(--sky-100);
+  }
+  .site-search__examples img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--border);
+  }
+  @media (min-width: 640px) {
+    .site-search__examples {
+      align-items: flex-start;
+    }
+    .site-search__try {
+      line-height: 44px;
+    }
+    .site-search__examples ul {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+  @media (max-width: 639px) {
+    .site-search__try {
+      display: none;
+    }
+    .site-search__examples {
+      margin-inline: calc(var(--gutter) * -1);
+    }
+    .site-search__examples ul {
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+  }
+</style>

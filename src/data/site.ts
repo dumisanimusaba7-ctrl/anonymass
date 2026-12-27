@@ -28,7 +28,6 @@ export const address = {
   region: 'Copperbelt Province',
   country: 'Zambia',
   countryCode: 'ZM',
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Plot 1051 Accra Road, Light Industrial Area, Kitwe, Zambia'),
 }
 
 export const phones = [

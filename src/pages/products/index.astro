@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import Plate from '../../components/Plate.astro'
-import { allCategories, categoryCount, departments } from '../../data/catalogue'
+import { categoryCount, departments, productsPageOrder, searchText } from '../../data/catalogue'
 import { whatsappLink } from '../../data/site'
 ---
 
@@ -25,7 +25,7 @@ import { whatsappLink } from '../../data/site'
         <label class="search">
           <span class="visually-hidden">Search products</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
-          <input type="search" placeholder="Search, e.g. gloves, autoclave, pipettes" autocomplete="off" data-search />
+          <input type="search" placeholder="Search, e.g. medical gowns" autocomplete="off" data-search />
         </label>
         <div class="scroller chips-scroller" data-scroller>
         <div class="chips" role="group" aria-label="Filter by department" data-scroller-track>
@@ -50,14 +50,9 @@ import { whatsappLink } from '../../data/site'
     <div class="container">
       <div class="cat-grid" data-filter-grid>
         {
-          allCategories.map((c, i) => (
-            <div
-              class="cat-grid__cell"
-              data-filter-item
-              data-dept={c.department.slug}
-              data-text={[c.name, c.shown, c.department.name, ...(c.items ?? [])].join(' ').toLowerCase()}
-            >
-              <Plate category={c} department={c.department} eager={i < 3} showDepartment />
+          productsPageOrder.map((c, i) => (
+            <div class="cat-grid__cell" data-filter-item data-dept={c.department.slug} data-text={searchText(c)}>
+              <Plate category={c} department={c.department} eager={i < 4} showDepartment />
             </div>
           ))
         }
@@ -178,13 +173,15 @@ import { whatsappLink } from '../../data/site'
     color: var(--muted);
   }
 
+  /* Two per row on phones, three on desktop. */
   .cat-grid {
     display: grid;
-    gap: var(--s-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
   }
   @media (min-width: 640px) {
     .cat-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5);
     }
   }
   @media (min-width: 1024px) {
