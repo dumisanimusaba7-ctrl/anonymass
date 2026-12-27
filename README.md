@@ -73,6 +73,7 @@ All motion is tied to something the visitor does, and every piece is switched of
 - **Company name, address, phones, emails, WhatsApp:** `src/data/site.ts`
 - **Product photos:** `src/assets/products/` (Astro resizes them and serves WebP automatically)
 - **Colours, type and spacing:** the tokens at the top of `src/styles/global.css`
+- **Printable catalogue:** `node scripts/catalogue.mjs` rebuilds `catalogue/Optima-Industrial-Solutions-Catalogue.pdf` from the same data as the website. Its "Consumables Order Form" page lists products that are not in the 2024 company profile; confirm them, or set `INCLUDE_ORDER_FORM = false` in the script
 - **Link-preview cards and PNG icons:** edit `scripts/social.mjs` / `scripts/social.html`, then run `node scripts/social.mjs`
 
 ## Develop, test, deploy
