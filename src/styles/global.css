@@ -16,8 +16,8 @@
   --red: #e30613; /* cover wave, darkened just enough to pass AA */
   --red-dark: #b8000f; /* hover and pressed */
   --red-text: #c8000f; /* red words on light backgrounds (5.6:1) */
-  --whatsapp: #15803d; /* WhatsApp buttons: a green that keeps white text readable (5:1) */
-  --whatsapp-dark: #166534;
+  --whatsapp: var(--indigo); /* WhatsApp buttons: brand blue */
+  --whatsapp-dark: var(--indigo-800);
   --wave-red: #ff0000; /* decorative only */
   --orange: #ef5d22; /* logo blade */
   --yellow: #fff000; /* logo blade */
@@ -383,7 +383,7 @@ select {
   --btn-border-hover: var(--navy);
 }
 
-/* Anything that opens WhatsApp is green, with the WhatsApp icon. */
+/* Anything that opens WhatsApp is brand blue, with the WhatsApp icon. */
 .btn--whatsapp {
   --btn-bg: var(--whatsapp);
   --btn-hover: var(--whatsapp-dark);

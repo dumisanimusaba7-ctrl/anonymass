@@ -147,7 +147,7 @@ test.describe('home page top', () => {
     const actions = page.locator('.hero__actions a')
     await expect(actions.first()).toHaveText('WhatsApp Us')
     await expect(actions.first()).toHaveAttribute('href', /^https:\/\/wa\.me\//)
-    expect(await actions.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(21, 128, 61)')
+    expect(await actions.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(51, 51, 153)')
     await expect(actions.nth(1)).toHaveText('Start a quote list')
     await expect(actions.nth(1)).toHaveAttribute('href', '/products')
     await expect(page.getByText('Pick a Department to get a sneak peek.')).toBeVisible()
@@ -170,7 +170,7 @@ test.describe('home page top', () => {
     }
   })
 
-  test('WhatsApp buttons are green with the WhatsApp icon', async ({ page }) => {
+  test('WhatsApp buttons are brand blue with the WhatsApp icon', async ({ page }) => {
     // The quote page's send button only shows once the list has something on it.
     await page.goto('/products/consumables')
     await page.getByRole('button', { name: /Add to quote: Gloves/ }).click()
@@ -182,7 +182,7 @@ test.describe('home page top', () => {
       await page.goto(path)
       const button = page.locator('.btn--whatsapp', { hasText: name })
       await expect(button, path).toBeVisible()
-      expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor), path).toBe('rgb(21, 128, 61)')
+      expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor), path).toBe('rgb(51, 51, 153)')
       await expect(button.locator('svg.btn__icon')).toHaveCount(1)
     }
   })
