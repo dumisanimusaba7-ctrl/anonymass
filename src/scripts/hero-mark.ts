@@ -7,8 +7,10 @@ import { clamp, easeInOut, lerp, mix, onPage, reducedMotion } from './motion'
 // a timer loop.
 
 const CROSS_RED = '#e30613'
-// How far each lens drifts up over the hero's height (px): back to front.
+// How far each lens drifts up over the hero's height (px at the full 440px
+// visual, back to front). Scaled down with the visual on smaller screens.
 const LENS_DEPTH = [-36, -72, -108]
+const FULL_VISUAL = 440
 
 const rotate = ([x, y]: Point, deg: number): Point => {
   const r = (deg * Math.PI) / 180
@@ -28,6 +30,7 @@ onPage(() => {
   const group = svg.querySelector<SVGGElement>('.mark__blades')!
   const blades = [...svg.querySelectorAll<SVGPathElement>('.mark__blade')]
   const lenses = [...hero.querySelectorAll<HTMLElement>('[data-lens]')]
+  const visual = hero.querySelector<HTMLElement>('.hero__visual')
 
   if (reducedMotion()) return
 
@@ -67,7 +70,7 @@ onPage(() => {
     frame = 0
     const heroRect = hero.getBoundingClientRect()
     if (lensReady) {
-      const depth = clamp(-heroRect.top / heroRect.height)
+      const depth = clamp(-heroRect.top / heroRect.height) * Math.min(1, (visual?.offsetWidth ?? FULL_VISUAL) / FULL_VISUAL)
       lenses.forEach((lens, i) => (lens.style.transform = `translate3d(0, ${(LENS_DEPTH[i] ?? 0) * depth}px, 0)`))
     }
     // Header height, not its position: the header slides away on scroll.

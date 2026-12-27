@@ -376,9 +376,52 @@ const stations = [
     aspect-ratio: 1;
     margin-inline: auto;
   }
+
+  /* Phones and tablets: the circles shrink and sit beside the headline, as
+     they do on desktop. The copy block opens up (display: contents) so the
+     headline and the circles can share one row while the intro, buttons and
+     phone line run full width underneath. */
   @media (max-width: 1023px) {
+    .hero__grid {
+      --hero-visual: clamp(124px, 35vw, 300px);
+      grid-template-columns: minmax(0, 1fr) var(--hero-visual);
+      grid-template-areas:
+        'eyebrow eyebrow'
+        'title visual'
+        'lead lead'
+        'actions actions'
+        'call call';
+      column-gap: var(--s-3);
+      row-gap: 0;
+      align-items: center;
+    }
+    .hero__copy {
+      display: contents;
+    }
+    .hero__copy > .eyebrow {
+      grid-area: eyebrow;
+    }
+    .hero h1 {
+      grid-area: title;
+      max-width: none;
+      font-size: clamp(2.125rem, 8.4vw, 4.5rem);
+    }
+    .hero .lead {
+      grid-area: lead;
+    }
+    .hero__actions {
+      grid-area: actions;
+    }
+    .hero__call {
+      grid-area: call;
+    }
     .hero__visual {
-      width: min(86vw, 400px);
+      grid-area: visual;
+      width: 100%;
+      margin: 0;
+    }
+    .hero__visual .lens {
+      border-width: 3px;
     }
   }
   /* The mark always sits on the brand indigo, as in the company profile. */

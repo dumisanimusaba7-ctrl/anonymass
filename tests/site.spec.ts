@@ -187,6 +187,24 @@ test.describe('home page top', () => {
     }
   })
 
+  test('phones: the four circles sit small beside the headline', async ({ browser }) => {
+    for (const width of [360, 390, 412]) {
+      const ctx = await browser.newContext({ ...phone, viewport: { width, height: 800 } })
+      const page = await ctx.newPage()
+      await page.goto('/')
+      await settle(page)
+      const h1 = (await page.locator('.hero h1').boundingBox())!
+      const visual = (await page.locator('.hero__visual').boundingBox())!
+      expect(visual.width, `circles size at ${width}px`).toBeLessThan(160)
+      expect(visual.x, 'circles to the right of the headline').toBeGreaterThan(h1.x + h1.width - 1)
+      const middle = visual.y + visual.height / 2
+      expect(middle).toBeGreaterThan(h1.y)
+      expect(middle).toBeLessThan(h1.y + h1.height + 40)
+      await expect(page.locator('.hero__badge #hero-mark')).toBeVisible()
+      await ctx.close()
+    }
+  })
+
   test('no Google Maps links', async ({ page }) => {
     for (const path of ['/', '/contact']) {
       await page.goto(path)
