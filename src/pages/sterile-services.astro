@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import Base from '../layouts/Base.astro'
+import WhatsAppIcon from '../components/WhatsAppIcon.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import AddToQuote from '../components/AddToQuote.astro'
 import Plate from '../components/Plate.astro'
@@ -51,7 +52,8 @@ const extras = [cat('stainless-furniture'), cat('medical-fridges')]
           Optima supplies the equipment for each step of a sterile services room, and installs and maintains autoclaves.
         </p>
         <div class="ss-hero__actions">
-          <a class="btn" href={whatsappLink('Hello Optima, I would like to book an autoclave visit for: ')}>
+          <a class="btn btn--whatsapp" href={whatsappLink('Hello Optima, I would like to book an autoclave visit for: ')}>
+            <WhatsAppIcon />
             Book an autoclave visit
           </a>
           <a class="btn btn--outline" href="#flow">See each step</a>

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import Plate from '../../components/Plate.astro'
+import WhatsAppIcon from '../../components/WhatsAppIcon.astro'
 import { categoryCount, departments, productsPageOrder, searchText } from '../../data/catalogue'
 import { whatsappLink } from '../../data/site'
 ---
@@ -60,7 +61,7 @@ import { whatsappLink } from '../../data/site'
       <div class="cat-empty" data-empty hidden>
         <h2>Nothing matches “<span data-empty-term></span>”</h2>
         <p class="lead">Try a shorter word. Or ask us directly: we can tell you if we can supply it.</p>
-        <a class="btn" href={whatsappLink()} data-empty-ask>Ask on WhatsApp</a>
+        <a class="btn btn--whatsapp" href={whatsappLink()} data-empty-ask><WhatsAppIcon />Ask on WhatsApp</a>
       </div>
     </div>
   </section>

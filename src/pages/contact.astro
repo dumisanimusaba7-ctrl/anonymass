@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import WhatsAppIcon from '../components/WhatsAppIcon.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import { address, emails, fax, phones, whatsapp, whatsappLink } from '../data/site'
 ---
@@ -76,7 +77,7 @@ import { address, emails, fax, phones, whatsapp, whatsappLink } from '../data/si
         </div>
 
         <div class="enquiry__actions">
-          <button class="btn" type="submit" value="whatsapp">Send on WhatsApp</button>
+          <button class="btn btn--whatsapp" type="submit" value="whatsapp"><WhatsAppIcon />Send on WhatsApp</button>
           <button class="btn btn--outline" type="submit" value="email">Send by email</button>
         </div>
         <p class="enquiry__done" role="status" data-done hidden></p>

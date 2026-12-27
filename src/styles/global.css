@@ -16,6 +16,8 @@
   --red: #e30613; /* cover wave, darkened just enough to pass AA */
   --red-dark: #b8000f; /* hover and pressed */
   --red-text: #c8000f; /* red words on light backgrounds (5.6:1) */
+  --whatsapp: #15803d; /* WhatsApp buttons: a green that keeps white text readable (5:1) */
+  --whatsapp-dark: #166534;
   --wave-red: #ff0000; /* decorative only */
   --orange: #ef5d22; /* logo blade */
   --yellow: #fff000; /* logo blade */
@@ -379,6 +381,20 @@ select {
   --btn-fg: var(--navy);
   --btn-border: var(--border-strong);
   --btn-border-hover: var(--navy);
+}
+
+/* Anything that opens WhatsApp is green, with the WhatsApp icon. */
+.btn--whatsapp {
+  --btn-bg: var(--whatsapp);
+  --btn-hover: var(--whatsapp-dark);
+  --btn-fg: #fff;
+  --btn-border: var(--whatsapp);
+  --btn-border-hover: var(--whatsapp-dark);
+}
+.btn__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 
 /* Red is kept for one job: asking for a quote. */

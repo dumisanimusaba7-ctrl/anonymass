@@ -147,9 +147,44 @@ test.describe('home page top', () => {
     const actions = page.locator('.hero__actions a')
     await expect(actions.first()).toHaveText('WhatsApp Us')
     await expect(actions.first()).toHaveAttribute('href', /^https:\/\/wa\.me\//)
+    expect(await actions.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(21, 128, 61)')
     await expect(actions.nth(1)).toHaveText('Start a quote list')
     await expect(actions.nth(1)).toHaveAttribute('href', '/products')
     await expect(page.getByText('Pick a Department to get a sneak peek.')).toBeVisible()
+  })
+
+  test('popular searches sit on one row that scrolls sideways without a scrollbar', async ({ browser }) => {
+    for (const width of [360, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 800 } })
+      const page = await ctx.newPage()
+      await page.goto('/')
+      const row = page.locator('[data-site-search-examples]')
+      const tops = await row.locator('li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+      expect(new Set(tops).size, `chips on one row at ${width}px`).toBe(1)
+      const style = await row.evaluate((el) => ({ x: getComputedStyle(el).overflowX, bar: getComputedStyle(el).scrollbarWidth }))
+      expect(style).toEqual({ x: 'auto', bar: 'none' })
+      if (width === 360) expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+      await ctx.close()
+    }
+  })
+
+  test('WhatsApp buttons are green with the WhatsApp icon', async ({ page }) => {
+    // The quote page's send button only shows once the list has something on it.
+    await page.goto('/products/consumables')
+    await page.getByRole('button', { name: /Add to quote: Gloves/ }).click()
+    for (const [path, name] of [
+      ['/quote', 'Send on WhatsApp'],
+      ['/contact', 'Send on WhatsApp'],
+      ['/products/theatre', 'Ask on WhatsApp'],
+    ]) {
+      await page.goto(path)
+      const button = page.locator('.btn--whatsapp', { hasText: name })
+      await expect(button, path).toBeVisible()
+      expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor), path).toBe('rgb(21, 128, 61)')
+      await expect(button.locator('svg.btn__icon')).toHaveCount(1)
+    }
   })
 
   test('no Google Maps links', async ({ page }) => {

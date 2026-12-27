@@ -1,5 +1,6 @@
 ---
 import Mark from './Mark.astro'
+import WhatsAppIcon from './WhatsAppIcon.astro'
 import { phones, whatsappLink, whatsapp } from '../data/site'
 
 const nav = [
@@ -67,7 +68,8 @@ const nav = [
         </ul>
       </nav>
       <div class="site-menu__contact" style={`--i:${nav.length + 2}`}>
-        <a class="btn btn--light" href={whatsappLink('Hello Optima, I would like a quote for:')}>
+        <a class="btn btn--whatsapp" href={whatsappLink('Hello Optima, I would like a quote for:')}>
+          <WhatsAppIcon />
           WhatsApp {whatsapp.display}
         </a>
         <a class="btn btn--outline-light" href={phones[0].href}>Call {phones[0].display}</a>

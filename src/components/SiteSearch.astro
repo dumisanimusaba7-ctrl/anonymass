@@ -73,7 +73,7 @@ const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
 
   <div class="site-search__examples">
     <span class="site-search__try" id="site-search-try">Popular searches</span>
-    <ul aria-labelledby="site-search-try">
+    <ul aria-labelledby="site-search-try" data-site-search-examples>
       {
         examples.map((e) => (
           <li>
@@ -99,11 +99,12 @@ const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
     position: relative;
     display: grid;
     gap: var(--s-3);
-    max-width: 720px;
+    min-width: 0;
   }
   .site-search__bar {
     display: flex;
     gap: var(--s-2);
+    max-width: 720px;
   }
   .site-search__field {
     position: relative;
@@ -196,7 +197,7 @@ const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
     z-index: 20;
     top: calc(52px + var(--s-2));
     left: 0;
-    right: 0;
+    width: min(100%, 720px);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--r-2);
@@ -261,8 +262,10 @@ const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
     font-size: var(--fs-small);
     color: var(--muted);
   }
+  /* One row; swipe (or scroll) sideways when it is wider than the screen. */
   .site-search__examples ul {
     display: flex;
+    flex-wrap: nowrap;
     gap: var(--s-2);
     list-style: none;
     margin: 0;
@@ -308,18 +311,6 @@ const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
     object-fit: contain;
     background: #fff;
     border: 1px solid var(--border);
-  }
-  @media (min-width: 640px) {
-    .site-search__examples {
-      align-items: flex-start;
-    }
-    .site-search__try {
-      line-height: 44px;
-    }
-    .site-search__examples ul {
-      flex-wrap: wrap;
-      overflow: visible;
-    }
   }
   @media (max-width: 639px) {
     .site-search__try {

@@ -2,6 +2,7 @@
 // A live, compact view of the visitor's own quote list. It shows whatever is
 // on the list right now, so items added further up the page appear here.
 import { whatsappLink } from '../data/site'
+import WhatsAppIcon from './WhatsAppIcon.astro'
 ---
 
 <div class="qp" data-quote-preview>
@@ -14,7 +15,7 @@ import { whatsappLink } from '../data/site'
     Nothing on your list yet. Use <strong>Add to quote</strong> on any product and it appears here.
   </p>
   <div class="qp__actions">
-    <a class="btn btn--quote" href={whatsappLink()} data-qp-whatsapp aria-disabled="true">Send on WhatsApp</a>
+    <a class="btn btn--whatsapp" href={whatsappLink()} data-qp-whatsapp aria-disabled="true"><WhatsAppIcon />Send on WhatsApp</a>
     <a class="btn btn--outline" href="/quote">Edit list</a>
   </div>
 </div>

@@ -137,6 +137,19 @@ onPage(() => {
     if (!form.contains(e.target as Node)) close()
   }
 
+  // The chip row has no visible scrollbar: let a mouse wheel move it sideways
+  // while it still has room to move, then hand the wheel back to the page.
+  const chips = form.querySelector<HTMLElement>('[data-site-search-examples]')
+  const onWheel = (e: WheelEvent) => {
+    if (!chips || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+    const max = chips.scrollWidth - chips.clientWidth
+    if (max <= 0) return
+    const next = Math.min(max, Math.max(0, chips.scrollLeft + e.deltaY))
+    if (next === chips.scrollLeft) return
+    e.preventDefault()
+    chips.scrollLeft = next
+  }
+  chips?.addEventListener('wheel', onWheel, { passive: false })
   input.addEventListener('input', onInput)
   input.addEventListener('focus', onFocus)
   form.addEventListener('keydown', onKey)
@@ -146,6 +159,7 @@ onPage(() => {
   return () => {
     stopTyping()
     clearTimeout(timer)
+    chips?.removeEventListener('wheel', onWheel)
     input.removeEventListener('input', onInput)
     input.removeEventListener('focus', onFocus)
     form.removeEventListener('keydown', onKey)

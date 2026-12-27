@@ -7,7 +7,7 @@ import { phones, whatsappLink } from '../data/site'
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4-2 1.3a11 11 0 0 0 7.1 7.1L17 13.4l4 1.6-.5 2.4a2 2 0 0 1-2 1.6A15.6 15.6 0 0 1 5 5.5a2 2 0 0 1 1.6-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
     Call
   </a>
-  <a href={whatsappLink('Hello Optima, I would like a quote for:')}>
+  <a href={whatsappLink('Hello Optima, I would like a quote for:')} class="mobile-bar__whatsapp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M9.2 8.6c.2-.4.6-.4.8 0l.6 1.3c.1.3 0 .5-.2.7l-.4.4a5 5 0 0 0 2.6 2.6l.4-.4c.2-.2.5-.3.7-.2l1.3.6c.4.2.4.6 0 .8-.5.4-1.1.7-1.8.6a6.4 6.4 0 0 1-4.6-4.6c-.1-.7.2-1.3.6-1.8z" fill="currentColor"></path></svg>
     WhatsApp
   </a>
@@ -55,6 +55,15 @@ import { phones, whatsappLink } from '../data/site'
   }
   .mobile-bar a + a {
     border-left: 1px solid var(--border);
+  }
+  /* WhatsApp is the main way people reach Optima: its cell is green. */
+  .mobile-bar .mobile-bar__whatsapp {
+    background: var(--whatsapp);
+    border-left-color: var(--whatsapp);
+    color: #fff;
+  }
+  .mobile-bar .mobile-bar__whatsapp:active {
+    background: var(--whatsapp-dark);
   }
   .mobile-bar svg {
     width: 22px;

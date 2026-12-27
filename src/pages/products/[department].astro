@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 import Base from '../../layouts/Base.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import Plate from '../../components/Plate.astro'
+import WhatsAppIcon from '../../components/WhatsAppIcon.astro'
 import LabList from '../../components/LabList.astro'
 import { departments, type Department } from '../../data/catalogue'
 import { whatsappLink } from '../../data/site'
@@ -94,7 +95,8 @@ const itemTotal = d.categories.reduce((n, c) => n + (c.items?.length ?? 0), 0)
       </div>
       <div class="ask__actions">
         <a class="btn btn--quote" href="/quote">Open my quote list</a>
-        <a class="btn btn--outline" href={whatsappLink(`Hello Optima, I am looking for an item under ${d.name}: `)}>
+        <a class="btn btn--whatsapp" href={whatsappLink(`Hello Optima, I am looking for an item under ${d.name}: `)}>
+          <WhatsAppIcon />
           Ask on WhatsApp
         </a>
       </div>
