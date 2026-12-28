@@ -50,6 +50,10 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/sterile-services", "destination": "/products/patient-care", "permanent": true },
+    { "source": "/products/(diagnostics|theatre|wards|sterile-services|consumables|laboratory)", "destination": "/products", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",

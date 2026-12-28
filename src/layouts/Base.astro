@@ -1,4 +1,5 @@
 ---
+import '@fontsource/source-sans-3/latin-700.css'
 import '@fontsource/saira-extra-condensed/600.css'
 import '@fontsource/saira-extra-condensed/700.css'
 import '@fontsource-variable/jost/wght.css'
@@ -32,7 +33,7 @@ const {
   title,
   description,
   image = '/og/home.jpg',
-  imageAlt = 'Optima Industrial Solutions, Kitwe, Zambia: medical supplies for wards, theatres and labs',
+  imageAlt = 'Optima Industrial Solutions, Kitwe, Zambia: medical equipment and consumables',
   noindex = false,
   waveOn = 'light',
 } = Astro.props
@@ -63,7 +64,7 @@ const structuredData = {
       legalName: company.legalName,
       alternateName: [company.brand, ...company.alternateNames],
       description:
-        'Medical supplies company in Kitwe, Zambia: medical equipment, hospital furniture, theatre and sterile services equipment, consumables, PPE and laboratoryware.',
+        'Medical supplies company in Kitwe, Zambia: medical equipment, surgical, wound care, IV, catheterisation and respiratory consumables, PPE and emergency kits.',
       url: new URL('/', site).toString(),
       logo: { '@type': 'ImageObject', url: new URL('/logo.png', site).toString(), width: 512, height: 512 },
       image: new URL('/og/home.jpg', site).toString(),

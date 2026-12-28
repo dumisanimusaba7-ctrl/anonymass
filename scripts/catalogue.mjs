@@ -33,13 +33,13 @@ const orderForm = [
 ]
 
 const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true } })
-const { departments } = await vite.ssrLoadModule('/src/data/catalogue.ts')
+const { departments } = await vite.ssrLoadModule('/catalogue/data-2024.ts')
 const { address, company, emails, fax, phones, whatsapp, whatsappLink } = await vite.ssrLoadModule('/src/data/site.ts')
 const { BLADES, BLADE_COLOURS, toPath } = await vite.ssrLoadModule('/src/scripts/mark-geometry.ts')
 await vite.close()
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const img = (name) => file(`src/assets/products/${name}`)
+const img = (name) => file(`catalogue/photos/${name}`)
 const mark = (size) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 100 100">${BLADES.map((p, i) => `<path d="${toPath(p)}" fill="${BLADE_COLOURS[i]}" stroke="${BLADE_COLOURS[i]}" stroke-width="4" stroke-linejoin="round"/>`).join('')}</svg>`
 const qr = async (text) => await QRCode.toString(text, { type: 'svg', margin: 1, color: { dark: '#000066', light: '#ffffff' } })

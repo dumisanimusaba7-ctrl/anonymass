@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
 <head>
+<link rel="stylesheet" href="../node_modules/@fontsource/source-sans-3/latin-700.css">
 <meta charset="utf-8" />
 <!-- Template for link-preview cards. scripts/social.mjs fills it in through
      query parameters and saves a 1200×630 JPEG per page into public/og/. -->
@@ -32,12 +33,12 @@
   <div class="wrap">
     <div class="brand">
       <svg width="64" height="64" viewBox="0 0 100 100" stroke-linejoin="round" stroke-width="4">
-        <path d="M15 35L38 14L55 11L55 18L29.5 43Z" fill="#fff" stroke="#fff"/>
-        <path d="M65 15L86 38L89 55L82 55L57 29.5Z" fill="#ef5d22" stroke="#ef5d22"/>
+        <path d="M15 35L38 14L55 11L55 18L29.5 43Z" fill="#6cc5ee" stroke="#6cc5ee"/>
+        <path d="M65 15L86 38L89 55L82 55L57 29.5Z" fill="#006b3c" stroke="#006b3c"/>
         <path d="M85 65L62 86L45 89L45 82L70.5 57Z" fill="#000066" stroke="#000066"/>
-        <path d="M35 85L14 62L11 45L18 45L43 70.5Z" fill="#fff000" stroke="#fff000"/>
+        <path d="M35 85L14 62L11 45L18 45L43 70.5Z" fill="#009e49" stroke="#009e49"/>
       </svg>
-      <div><b>OPTIMA</b><span>Industrial Solutions · Medical Supplies · Kitwe</span></div>
+      <div><b style="font-family:'Source Sans 3';letter-spacing:-.012em">Optima</b><span style="font-family:'Source Sans 3';font-weight:700;color:#fff">Industrial Solutions Ltd.</span></div>
     </div>
     <div>
       <h1 id="title"></h1>
@@ -53,7 +54,7 @@
   </svg>
   <script>
     const q = new URLSearchParams(location.search)
-    const MARK = '<svg class="mark" viewBox="0 0 100 100" stroke-linejoin="round" stroke-width="4"><path d="M15 35L38 14L55 11L55 18L29.5 43Z" fill="#fff" stroke="#fff"/><path d="M65 15L86 38L89 55L82 55L57 29.5Z" fill="#ef5d22" stroke="#ef5d22"/><path d="M85 65L62 86L45 89L45 82L70.5 57Z" fill="#000066" stroke="#000066"/><path d="M35 85L14 62L11 45L18 45L43 70.5Z" fill="#fff000" stroke="#fff000"/></svg>'
+    const MARK = '<svg class="mark" viewBox="0 0 100 100" stroke-linejoin="round" stroke-width="4"><path d="M15 35L38 14L55 11L55 18L29.5 43Z" fill="#6cc5ee" stroke="#6cc5ee"/><path d="M65 15L86 38L89 55L82 55L57 29.5Z" fill="#006b3c" stroke="#006b3c"/><path d="M85 65L62 86L45 89L45 82L70.5 57Z" fill="#000066" stroke="#000066"/><path d="M35 85L14 62L11 45L18 45L43 70.5Z" fill="#009e49" stroke="#009e49"/></svg>'
     if (q.has('icon')) {
       const size = Number(q.get('icon')) || 180
       document.body.className = 'icon'

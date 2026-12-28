@@ -4,6 +4,10 @@ Website for **Optima Industrial Solutions Limited, Medical Supplies** (Kitwe, Za
 
 Visitors browse the range, add products to a **quote list**, and send that list to Optima on **WhatsApp or by email**. There is no server, database or account system: the list lives in the visitor's browser until they send it.
 
+## Product range
+
+The site lists the products in the company's December 2026 brochures (8 departments, 60 products), in `src/data/catalogue.ts`; photos in `src/assets/products/` are cut from those brochures. Sections below that mention the 2024 range, laboratory items or a sterile services page describe the earlier version. The printed catalogue (`scripts/catalogue.mjs`) still uses the 2024 range, kept in `catalogue/data-2024.ts` and `catalogue/photos/`.
+
 ## Pages
 
 | Page | Path | What it does |

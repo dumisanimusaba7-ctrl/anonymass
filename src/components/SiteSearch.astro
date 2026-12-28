@@ -1,6 +1,6 @@
 ---
 // Product search at the top of the home page. Typing shows matching
-// categories and lab items straight away; Enter (or Search) opens the full
+// products straight away; Enter (or Search) opens the full
 // products page filtered by the same words. Works without JavaScript: the
 // form simply goes to /products?q=…, and the example chips are plain links.
 import { getImage } from 'astro:assets'
@@ -21,28 +21,19 @@ const index = [
     t: searchText(c),
     i: thumbs.get(c.slug)!,
   })),
-  ...allCategories.flatMap((c) =>
-    (c.items ?? []).map((item) => ({
-      n: item,
-      d: c.name,
-      u: `/products/${c.department.slug}#${c.slug}`,
-      t: `${item} ${c.name}`.toLowerCase(),
-      i: thumbs.get(c.slug)!,
-    })),
-  ),
 ]
 
 // What people can search for, shown as small product chips under the field.
 const examples = [
-  { label: 'Medical gowns', slug: 'surgical-wear' },
-  { label: 'Gloves', slug: 'gloves' },
-  { label: 'Infection control', slug: 'infection-control' },
-  { label: 'Waste bins', slug: 'medical-waste-containers' },
-  { label: 'Autoclaves', slug: 'autoclaves' },
-  { label: 'Hospital beds', slug: 'hospital-furniture' },
+  { label: 'Surgical gowns', slug: 'surgical-gowns' },
+  { label: 'Gloves', slug: 'examination-gloves' },
+  { label: 'Infection control', slug: 'disinfection' },
+  { label: 'Waste bins', slug: 'waste-bins' },
+  { label: 'Patient monitor', slug: 'monitor' },
+  { label: 'Hospital beds', slug: 'hospital-bed' },
 ]
 // Typed into the placeholder once on arrival, ending on the first example.
-const typed = ['gloves', 'autoclaves', 'hospital beds', 'medical gowns']
+const typed = ['gloves', 'catheters', 'hospital beds', 'medical gowns']
 ---
 
 <form class="site-search" role="search" action="/products" method="get" data-site-search data-typed={typed.join('|')}>

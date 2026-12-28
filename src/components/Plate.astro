@@ -34,26 +34,9 @@ const maxWidth = Math.round(category.image.width * 1.5)
   <div class="plate__body">
     {showDepartment && <a class="plate__tag" href={`/products/${department.slug}`}>{department.name}</a>}
     <p>{category.shown}</p>
-    {category.service && <p class="plate__service"><strong>Service:</strong> {category.service}</p>}
-    {
-      category.items ? (
-        <div class="plate__actions">
-          <a class="link-arrow" href={`/products/${department.slug}#${category.slug}`}>
-            <span class="link-arrow__text">{category.items.length} items, pick from the list</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      ) : (
-        <div class="plate__actions">
-          <AddToQuote id={category.slug} name={category.name} group={department.name} />
-        </div>
-      )
-    }
+    <div class="plate__actions">
+      <AddToQuote id={category.slug} name={category.name} group={department.name} />
+    </div>
   </div>
 </article>
 
-<style>
-  .plate__service {
-    color: var(--navy) !important;
-  }
-</style>

@@ -21,10 +21,10 @@ const { waveOn = 'light' } = Astro.props
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <a class="footer-brand" href="/">
-        <Mark size={44} />
-        <span>{company.legalName}</span>
+        <Mark size={52} />
+        <span><b>Optima</b>Industrial Solutions Ltd.</span>
       </a>
-      <p>Medical Equipment, Consumables, Hospital Furniture, and Laboratory Supplies.</p>
+      <p>Medical Equipment, Consumables and Emergency Medical Kits.</p>
     </div>
 
     <nav aria-label="Departments">
@@ -44,7 +44,7 @@ const { waveOn = 'light' } = Astro.props
       <h2 class="site-footer__heading">Company</h2>
       <ul>
         <li><a href="/products">All products</a></li>
-        <li><a href="/sterile-services">Sterile services</a></li>
+        <li><a href="/products/patient-care">Emergency kits</a></li>
         <li><a href="/about">About Optima</a></li>
         <li><a href="/contact">Contact</a></li>
         <li><a href="/quote">Quote list</a></li>
@@ -100,12 +100,18 @@ const { waveOn = 'light' } = Astro.props
     display: inline-flex;
     align-items: center;
     gap: var(--s-3);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.5rem;
-    line-height: 1.05;
+    font-family: 'Source Sans 3', var(--font-body);
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.012em;
+    line-height: 1;
     text-decoration: none;
     max-width: 24ch;
+  }
+  .footer-brand b {
+    display: block;
+    font-size: 1.95rem;
+    line-height: 0.95;
   }
   .site-footer__brand p {
     margin-top: var(--s-4);

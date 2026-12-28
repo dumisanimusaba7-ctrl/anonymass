@@ -7,15 +7,16 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const cards = [
-  { id: 'home', title: 'Ward, theatre and lab supplies', sub: 'Build a quote list and send it on WhatsApp.', a: 'lab-glassware.jpg', fit: 'cover', b: 'monitors-ultrasound.jpg' },
-  { id: 'products', title: 'Every category, one quote list', sub: 'Diagnostics, theatre, wards, sterile services, consumables and labware.', a: 'hospital-furniture.jpg', b: 'gloves.jpg' },
-  { id: 'diagnostics', title: 'Diagnostics and Monitoring', sub: 'Patient monitors, ultrasound, ECG and radiology equipment.', a: 'medical-equipment.jpg', b: 'radiology.jpg' },
-  { id: 'theatre', title: 'Theatre and Surgery', sub: 'Instruments, anaesthesia products, operating tables and theatre seating.', a: 'surgical-instruments.jpg', fit: 'cover', b: 'anaesthesia.jpg' },
-  { id: 'wards', title: 'Wards and Patient Care', sub: 'Hospital beds, trolleys, plinths, wheelchairs and first aid.', a: 'hospital-furniture.jpg', b: 'first-aid.jpg' },
-  { id: 'sterile-services', title: 'Sterile Services and Storage', sub: 'Packing tables, pouch sealers, autoclaves, sterile shelving and fridges.', a: 'autoclave.jpg', b: 'packing-table.jpg' },
-  { id: 'consumables', title: 'Consumables and PPE', sub: 'Gloves, gauze, infection control, waste bins, uniforms and shoes.', a: 'gloves.jpg', b: 'gauze-bandages.jpg' },
-  { id: 'laboratory', title: 'Laboratoryware and Chemicals', sub: 'Chemicals, glassware and plasticware, listed item by item.', a: 'lab-glassware.jpg', fit: 'cover' },
-  { id: 'sterile-room', title: 'From the packing table to the sterile store', sub: 'Autoclave supply, installation and maintenance.', a: 'autoclave.jpg', b: 'pouch-sealer.jpg' },
+  { id: 'home', title: 'Medical equipment and consumables', sub: 'Build a quote list and send it on WhatsApp.', a: 'hero-surgical.jpg', fit: 'cover', b: 'hero-patient.jpg' },
+  { id: 'products', title: 'Every category, one quote list', sub: 'Infection control, surgical, equipment, wound care, IV and more.', a: 'monitor.jpg', b: 'examination-gloves.jpg' },
+  { id: 'infection-control', title: 'Infection Prevention and Control', sub: 'Gloves, masks, gowns, disinfectants and waste bins.', a: 'hero-infection.jpg', fit: 'cover', b: 'waste-bins.jpg' },
+  { id: 'surgical', title: 'Surgical Consumables', sub: 'Gowns, drapes, instruments and sutures.', a: 'hero-surgical.jpg', fit: 'cover', b: 'surgical-instruments.jpg' },
+  { id: 'medical-equipment', title: 'Medical Equipment', sub: 'Monitors, ventilators, ultrasound and hospital beds.', a: 'monitor.jpg', b: 'hospital-bed.jpg' },
+  { id: 'wound-care', title: 'Wound Care Consumables', sub: 'Dressings, gauze, bandages and tapes.', a: 'hero-wound.jpg', fit: 'cover', b: 'advanced-dressings.jpg' },
+  { id: 'iv-infusion', title: 'IV and Infusion Consumables', sub: 'Cannulas, infusion sets, syringes and fixation.', a: 'hero-iv.jpg', fit: 'cover', b: 'needle-syringe-sets.jpg' },
+  { id: 'catheterisation', title: 'Catheterisation Consumables', sub: 'Catheters, insertion sets and drainage bags.', a: 'hero-catheter.jpg', fit: 'cover', b: 'urinary-catheters.jpg' },
+  { id: 'respiratory', title: 'Respiratory Consumables', sub: 'Oxygen therapy, nebulisers and airway care.', a: 'hero-respiratory.jpg', fit: 'cover', b: 'oxygen-therapy.jpg' },
+  { id: 'patient-care', title: 'Patient Care & Emergency Kits', sub: 'First aid, maternity and procedure kits.', a: 'hero-patient.jpg', fit: 'cover', b: 'emergency-kits.jpg' },
   { id: 'about', title: 'A medical supplier in Kitwe', sub: 'Optima Industrial Solutions Limited, Light Industrial Area, Kitwe, Zambia.' },
   { id: 'contact', title: 'Call, message or visit', sub: '+260 966 897076 · +260 770 905057' },
 ]

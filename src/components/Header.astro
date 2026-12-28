@@ -5,8 +5,8 @@ import { phones, whatsappLink, whatsapp } from '../data/site'
 
 const nav = [
   { href: '/products', label: 'Products' },
-  { href: '/products/laboratory', label: 'Laboratory' },
-  { href: '/sterile-services', label: 'Sterile services' },
+  { href: '/products/wound-care', label: 'Wound care' },
+  { href: '/products/patient-care', label: 'Patient care' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ]
@@ -15,10 +15,10 @@ const nav = [
 <header class="site-header on-indigo" transition:persist="site-header" data-header>
   <div class="container site-header__inner">
     <a class="brand" href="/">
-      <Mark size={34} class="brand__mark" id="header-mark" />
+      <Mark size={42} class="brand__mark" id="header-mark" />
       <span class="brand__text">
         <span class="brand__name">Optima</span>
-        <span class="brand__division">Industrial Solutions</span>
+        <span class="brand__division">Industrial Solutions Ltd.</span>
       </span>
     </a>
 
@@ -110,22 +110,21 @@ const nav = [
   .brand :global(.brand__mark) {
     transition: transform var(--dur-3) var(--ease-out);
   }
+  /* The logo lettering: "Optima" large over the company name, flush left. */
   .brand__text {
     display: grid;
-    line-height: 1;
+    gap: 2px;
+    font-family: 'Source Sans 3', var(--font-body);
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 0.9;
+    white-space: nowrap;
   }
   .brand__name {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 1.625rem;
   }
   .brand__division {
-    font-size: 0.75rem;
-    color: var(--on-indigo-muted);
-    letter-spacing: 0.02em;
-    margin-top: 2px;
+    font-size: 0.9375rem;
   }
 
   .site-nav {
@@ -366,7 +365,7 @@ const nav = [
     header.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
       const href = a.getAttribute('href')!.replace(/\/$/, '') || '/'
       const current =
-        href === path || (href === '/products' && path.startsWith('/products/') && path !== '/products/laboratory')
+        href === path || (href === '/products' && path.startsWith('/products/') && path !== '/products/wound-care' && path !== '/products/patient-care')
       if (current && href !== '/') a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')
     })

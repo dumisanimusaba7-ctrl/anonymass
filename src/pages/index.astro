@@ -5,32 +5,30 @@ import Mark from '../components/Mark.astro'
 import QuotePreview from '../components/QuotePreview.astro'
 import SiteSearch from '../components/SiteSearch.astro'
 import WhatsAppIcon from '../components/WhatsAppIcon.astro'
-import { categoryCount, departmentBySlug, departments, labItemCount } from '../data/catalogue'
+import { categoryCount, departmentBySlug, departments } from '../data/catalogue'
 import { address, emails, phones, whatsappLink } from '../data/site'
 
-import labGlassware from '../assets/products/lab-glassware.jpg'
-import surgicalInstruments from '../assets/products/surgical-instruments.jpg'
-import hospitalFurniture from '../assets/products/hospital-furniture.jpg'
-import packingTable from '../assets/products/packing-table.jpg'
-import pouchSealer from '../assets/products/pouch-sealer.jpg'
-import autoclave from '../assets/products/autoclave.jpg'
-import sterileShelving from '../assets/products/sterile-shelving.jpg'
+import surgeon from '../assets/products/hero-surgical.jpg'
+import patientCare from '../assets/products/hero-patient.jpg'
+import hospitalBed from '../assets/products/hospital-bed.jpg'
+import woundPhoto from '../assets/products/hero-wound.jpg'
 
 // One highlighted word per screen (red), rising with the rest of the headline.
 const highlight = 'Healthcare'
 const headline = 'Premium Medical Suppliers to the Healthcare Industry.'.split(' ')
-const lab = departmentBySlug('laboratory')!
-const stations = [
-  { step: 'Pack', name: 'Packing Tables', image: packingTable, alt: 'Stainless packing table' },
-  { step: 'Seal', name: 'Pouch Sealers', image: pouchSealer, alt: 'Continuous pouch sealer' },
-  { step: 'Sterilise', name: 'Autoclaves', image: autoclave, alt: 'Floor-standing autoclave' },
-  { step: 'Store', name: 'Sterile Shelving', image: sterileShelving, alt: 'Wire shelving on castors' },
-]
+const wound = departmentBySlug('wound-care')!
+const listed = wound.categories.slice(0, 3)
+const itemCount = wound.categories.reduce((n, c) => n + c.includes.length, 0)
+const care = departmentBySlug('patient-care')!
+const stations = ['emergency-kits', 'maternity-kits', 'catheterisation-kits', 'circumcision-kits'].map((slug, i) => {
+  const c = care.categories.find((x) => x.slug === slug)!
+  return { step: ['First aid', 'Maternity', 'Catheter', 'Circumcision'][i], name: c.name, image: c.image, alt: c.alt }
+})
 ---
 
 <Base
   title="Optima Industrial Solutions | Medical Supplies in Zambia"
-  description="Optima Industrial Solutions, Kitwe: medical equipment, hospital furniture, theatre, sterile services and lab supplies for Zambia. Get a quote on WhatsApp."
+  description="Optima Industrial Solutions, Kitwe: medical equipment, surgical, wound care, IV and infection control supplies for Zambia. Get a quote on WhatsApp."
 >
   <!-- Hero -->
   <section class="hero" data-hero>
@@ -60,7 +58,7 @@ const stations = [
           }
         </h1>
         <p class="lead">
-          Optima Industrial Solutions supplies medical equipment, hospital furniture, consumables and laboratoryware. Pick what you need,
+          Optima Industrial Solutions supplies medical equipment and consumables for hospitals and clinics. Pick what you need,
           send us the list, and we reply with a quote.
         </p>
         <div class="hero__actions">
@@ -75,13 +73,13 @@ const stations = [
 
       <div class="hero__visual" aria-hidden="true">
         <div class="lens lens--cover lens--a" data-lens>
-          <Image src={labGlassware} alt="" widths={[320, 520]} sizes="(min-width: 1024px) 340px, 52vw" loading="eager" fetchpriority="high" />
+          <Image src={surgeon} alt="" widths={[320, 420]} sizes="(min-width: 1024px) 340px, 52vw" loading="eager" fetchpriority="high" />
         </div>
         <div class="lens lens--cover lens--b" data-lens>
-          <Image src={surgicalInstruments} alt="" widths={[240, 400]} sizes="(min-width: 1024px) 220px, 34vw" loading="eager" />
+          <Image src={patientCare} alt="" widths={[240, 420]} sizes="(min-width: 1024px) 220px, 34vw" loading="eager" />
         </div>
         <div class="lens lens--contain lens--c" data-lens>
-          <Image src={hospitalFurniture} alt="" widths={[200, 360]} sizes="(min-width: 1024px) 180px, 28vw" loading="eager" />
+          <Image src={hospitalBed} alt="" widths={[200]} sizes="(min-width: 1024px) 180px, 28vw" loading="eager" />
         </div>
         <div class="hero__badge">
           <Mark size={240} class="hero__mark" id="hero-mark" />
@@ -96,8 +94,7 @@ const stations = [
       <div class="depts__head" data-reveal>
         <h2 id="depts-title">What we supply</h2>
         <p class="lead">
-          <span class="text-red" data-count-to={categoryCount}>{categoryCount}</span> product categories in six departments, from our 2024
-          company profile. Pick a Department to get a sneak peek.
+          <span class="text-red" data-count-to={categoryCount}>{categoryCount}</span> product categories in eight departments. Pick a Department to get a sneak peek.
         </p>
       </div>
 
@@ -165,55 +162,52 @@ const stations = [
     </div>
   </section>
 
-  <!-- Laboratory -->
+  <!-- Wound care, listed item by item -->
   <section class="lab on-navy" aria-labelledby="lab-title">
     <div class="lab__photo">
-      <Image src={lab.image} alt={lab.alt} widths={[480, 800, 1184]} sizes="(min-width: 1024px) 50vw, 100vw" />
+      <Image src={woundPhoto} alt="Gloved hands applying a wound dressing" widths={[450]} sizes="(min-width: 1024px) 50vw, 100vw" />
     </div>
     <div class="lab__body">
       <div class="lab__inner">
-        <p class="eyebrow" data-reveal>Laboratory</p>
-        <h2 id="lab-title" data-reveal>Labware, listed item by item</h2>
+        <p class="eyebrow" data-reveal>Wound care</p>
+        <h2 id="lab-title" data-reveal>Wound care, listed item by item</h2>
         <p class="lead" data-reveal>
-          <span data-count-to={labItemCount}>{labItemCount}</span> chemicals, glass and plastic items you can tick straight
-          onto your quote list.
+          <span data-count-to={itemCount}>{itemCount}</span> dressings, gauze, tapes and cleansing products you can ask for by
+          name.
         </p>
         <div class="lab__lists" data-reveal>
           {
-            lab.categories.map((c) => (
+            listed.map((c) => (
               <div class="lab__group">
                 <h3>
-                  {c.name} <span>{c.items!.length}</span>
+                  {c.name} <span>{c.includes.length}</span>
                 </h3>
                 <ul>
-                  {c.items!.slice(0, 5).map((item) => (
+                  {c.includes.map((item) => (
                     <li>{item}</li>
                   ))}
-                  {c.items!.length > 5 && <li class="lab__more">and {c.items!.length - 5} more</li>}
                 </ul>
               </div>
             ))
           }
         </div>
-        <a class="btn btn--light" href="/products/laboratory" data-reveal>Pick lab items</a>
+        <a class="btn btn--light" href="/products/wound-care" data-reveal>Pick wound care</a>
       </div>
     </div>
   </section>
 
-  <!-- Sterile services -->
+  <!-- Kits -->
   <section class="section section--tall sterile" aria-labelledby="sterile-title">
     <div class="container sterile__grid">
       <div class="sterile__text" data-reveal>
-        <p class="eyebrow">Sterile services</p>
-        <h2 id="sterile-title">Kit out the room where instruments get sterilised</h2>
-        <p class="lead">
-          Packing tables, pouch sealers, autoclaves and sterile shelving. We also install autoclaves and maintain them.
-        </p>
-        <a class="link-arrow" href="/sterile-services">
-          <span class="link-arrow__text">Walk through the sterile services room</span><span aria-hidden="true">→</span>
+        <p class="eyebrow">Patient care</p>
+        <h2 id="sterile-title">Ready-to-use kits for every ward</h2>
+        <p class="lead">First aid, maternity, catheterisation and circumcision kits, ready to open and use.</p>
+        <a class="link-arrow" href="/products/patient-care">
+          <span class="link-arrow__text">See patient care and emergency kits</span><span aria-hidden="true">→</span>
         </a>
       </div>
-      <ol class="flow" aria-label="Sterile services steps">
+      <ol class="flow" aria-label="Kits">
         {
           stations.map((s, i) => (
             <li class="flow__station" data-reveal style={`--reveal-delay:${i * 70}ms`}>

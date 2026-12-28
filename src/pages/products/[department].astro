@@ -4,7 +4,6 @@ import Base from '../../layouts/Base.astro'
 import Breadcrumbs from '../../components/Breadcrumbs.astro'
 import Plate from '../../components/Plate.astro'
 import WhatsAppIcon from '../../components/WhatsAppIcon.astro'
-import LabList from '../../components/LabList.astro'
 import { departments, type Department } from '../../data/catalogue'
 import { whatsappLink } from '../../data/site'
 
@@ -25,8 +24,6 @@ interface Props {
   prev: Department
 }
 const { department: d, next, prev } = Astro.props
-const isLab = d.categories.every((c) => c.items)
-const itemTotal = d.categories.reduce((n, c) => n + (c.items?.length ?? 0), 0)
 ---
 
 <Base
@@ -42,7 +39,7 @@ const itemTotal = d.categories.reduce((n, c) => n + (c.items?.length ?? 0), 0)
         <h1 transition:name={`dept-title-${d.slug}`}>{d.name}</h1>
         <p class="lead">{d.intro}</p>
         <p class="dept-hero__meta">
-          {d.categories.length} categories{isLab && `, ${itemTotal} items`} · from the 2024 company profile
+          {d.categories.length} categories
         </p>
       </div>
       <div class={`lens lens--${d.fit} dept-hero__lens`} transition:name={`dept-img-${d.slug}`}>
@@ -60,28 +57,13 @@ const itemTotal = d.categories.reduce((n, c) => n + (c.items?.length ?? 0), 0)
 
   <section class="section dept-body" aria-label={`${d.name} categories`}>
     <div class="container">
-      {
-        isLab ? (
-          <div class="lab-grid">
-            <p class="lab-grid__hint" data-reveal>
-              Tick every item you need. Ticked items go straight onto your quote list, where you can set quantities.
-            </p>
-            {d.categories.map((c) => (
-              <div data-reveal>
-                <LabList category={c} group={d.name} />
-              </div>
-            ))}
+      <div class="plates">
+        {d.categories.map((c, i) => (
+          <div class:list={['plates__cell', i === 0 && 'plates__cell--lead']} data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
+            <Plate category={c} department={d} headingLevel="h2" eager={i < 2} />
           </div>
-        ) : (
-          <div class="plates">
-            {d.categories.map((c, i) => (
-              <div class:list={['plates__cell', i === 0 && 'plates__cell--lead']} data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
-                <Plate category={c} department={d} headingLevel="h2" eager={i < 2} />
-              </div>
-            ))}
-          </div>
-        )
-      }
+        ))}
+      </div>
     </div>
   </section>
 
@@ -191,14 +173,6 @@ const itemTotal = d.categories.reduce((n, c) => n + (c.items?.length ?? 0), 0)
     display: grid;
   }
 
-  .lab-grid {
-    display: grid;
-    gap: var(--s-5);
-    max-width: 920px;
-  }
-  .lab-grid__hint {
-    color: var(--muted);
-  }
 
   .ask {
     background: var(--surface);

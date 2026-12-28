@@ -22,7 +22,7 @@ const yellow = navy.map(rot)
 
 export const BLADES: Point[][] = [WHITE_BLADE, orange, navy, yellow]
 
-export const BLADE_COLOURS = ['#ffffff', '#ef5d22', '#000066', '#fff000']
+export const BLADE_COLOURS = ['#6cc5ee', '#006b3c', '#000066', '#009e49']
 
 /** Plus sign split into four arms that meet at the centre. Same order as BLADES. */
 export const CROSS: Point[][] = [

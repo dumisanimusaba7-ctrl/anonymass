@@ -4,13 +4,14 @@ import AxeBuilder from '@axe-core/playwright'
 const pages = [
   '/',
   '/products',
-  '/products/diagnostics',
-  '/products/theatre',
-  '/products/wards',
-  '/products/sterile-services',
-  '/products/consumables',
-  '/products/laboratory',
-  '/sterile-services',
+  '/products/infection-control',
+  '/products/surgical',
+  '/products/medical-equipment',
+  '/products/wound-care',
+  '/products/iv-infusion',
+  '/products/catheterisation',
+  '/products/respiratory',
+  '/products/patient-care',
   '/about',
   '/contact',
   '/quote',
@@ -172,12 +173,12 @@ test.describe('home page top', () => {
 
   test('WhatsApp buttons are brand blue with the WhatsApp icon', async ({ page }) => {
     // The quote page's send button only shows once the list has something on it.
-    await page.goto('/products/consumables')
-    await page.getByRole('button', { name: /Add to quote: Gloves/ }).click()
+    await page.goto('/products/infection-control')
+    await page.getByRole('button', { name: /Add to quote: Medical Examination Gloves/ }).click()
     for (const [path, name] of [
       ['/quote', 'Send on WhatsApp'],
       ['/contact', 'Send on WhatsApp'],
-      ['/products/theatre', 'Ask on WhatsApp'],
+      ['/products/surgical', 'Ask on WhatsApp'],
     ]) {
       await page.goto(path)
       const button = page.locator('.btn--whatsapp', { hasText: name })
@@ -217,25 +218,25 @@ test.describe('home page top', () => {
     const page = await ctx.newPage()
     await page.goto('/')
     await settle(page)
-    await expect(page.locator('.site-search__examples a').first()).toHaveText(/Medical gowns/)
+    await expect(page.locator('.site-search__examples a').first()).toHaveText(/Surgical gowns/)
     const input = page.getByRole('searchbox', { name: 'Search products' })
     await input.fill('medical gowns')
     const results = page.locator('[data-site-search-results] a')
-    await expect(results.first()).toContainText('Surgical Wear')
-    await expect(page.locator('[data-site-search-status]')).toHaveText(/1 result/)
+    await expect(results.first()).toContainText('Gowns')
+    await expect(page.locator('[data-site-search-status]')).toHaveText(/2 results/)
     await input.press('ArrowDown')
     await expect(results.first()).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-site-search-panel]')).toBeHidden()
-    await input.fill('pipettes')
-    await expect(results.filter({ hasText: 'Graduated pipettes' })).toHaveCount(1)
+    await input.fill('foley')
+    await expect(results.filter({ hasText: 'Urinary Catheters' })).toHaveCount(1)
     await input.fill('stethoscope')
     await expect(page.locator('[data-site-search-all]')).toHaveText(/Ask us about “stethoscope” on WhatsApp/)
     await input.fill('medical gowns')
     await input.press('Enter')
     await expect(page).toHaveURL(/\/products\?q=medical\+gowns/)
-    await expect(page.locator('[data-filter-item]:not([hidden])')).toHaveCount(1)
-    await expect(page.locator('[data-filter-item]:not([hidden]) .plate__label')).toHaveText('Surgical Wear')
+    await expect(page.locator('[data-filter-item]:not([hidden])')).toHaveCount(2)
+    await expect(page.locator('[data-filter-item]:not([hidden]) .plate__label').first()).toHaveText('Surgical Gowns')
     await ctx.close()
   })
 })
@@ -246,14 +247,15 @@ test('products page leads with surgical wear, infection control, gloves and wast
   await page.goto('/products')
   await settle(page)
   const labels = await page.locator('[data-filter-item] .plate__label').allTextContents()
-  expect(labels.slice(0, 4)).toEqual(['Surgical Wear', 'Infection Control', 'Gloves', 'Medical Waste Containers'])
-  expect(labels).toHaveLength(28)
+  expect(labels.slice(0, 4)).toEqual(['Surgical Gowns', 'Protective Gowns', 'Disinfection Products and Sterilisation Pouches', 'Medical Examination Gloves'])
+  expect(labels).toHaveLength(60)
   const boxes = await page.locator('[data-filter-item]').evaluateAll((els) => els.slice(0, 4).map((e) => e.getBoundingClientRect().top))
   expect(boxes[0]).toBe(boxes[1])
   expect(boxes[2]).toBe(boxes[3])
   expect(boxes[2]).toBeGreaterThan(boxes[0])
-  await page.goto('/products/theatre')
+  await page.goto('/products/surgical')
   await settle(page)
+  await page.waitForTimeout(900)
   const cells = await page.locator('.plates__cell').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top))
   expect(cells[0]).toBe(cells[1])
   await ctx.close()
@@ -263,35 +265,31 @@ test('quote list: add from catalogue, count updates, edit and build the message'
   const ctx = await browser.newContext(phone)
   await stubWhatsApp(ctx)
   const page = await ctx.newPage()
-  await page.goto('/products/consumables')
+  await page.goto('/products/infection-control')
   await settle(page)
-  const gloves = page.getByRole('button', { name: /Add to quote: Gloves/ })
+  const gloves = page.getByRole('button', { name: /Add to quote: Medical Examination Gloves/ })
   await gloves.click()
   await expect(gloves).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: /Add to quote: Medical Gauze and Bandages/ }).click()
+  await page.getByRole('button', { name: /Add to quote: Sharps Disposal/ }).click()
   await expect(page.locator('.mobile-bar [data-quote-count]')).toHaveText('2')
-
-  // Lab items are ticked one by one
-  await page.goto('/products/laboratory')
-  await settle(page)
-  await page.getByLabel('Glass burettes').check()
+  await page.getByRole('button', { name: /Add to quote: Surgical Masks/ }).click()
   await expect(page.locator('.mobile-bar [data-quote-count]')).toHaveText('3')
 
   await page.goto('/quote')
   await settle(page)
   await expect(page.locator('.qrow')).toHaveCount(3)
   await page.getByRole('button', { name: 'More' }).first().click()
-  await page.getByLabel('Note for Gloves').fill('size M')
+  await page.getByLabel('Note for Medical Examination Gloves').fill('size M')
   await page.getByLabel('Your name').fill('Test Nurse')
   await page.getByLabel(/Hospital, clinic or company/).fill('Kitwe Clinic')
   await page.locator('summary').click()
   const message = await page.locator('[data-preview]').textContent()
-  expect(message).toContain('- 2 x Gloves (size M)')
-  expect(message).toContain('- 1 x Glass burettes')
+  expect(message).toContain('- 2 x Medical Examination Gloves (size M)')
+  expect(message).toContain('- 1 x Surgical Masks')
   expect(message).toContain('From: Test Nurse, Kitwe Clinic')
 
   // Removing an item
-  await page.getByRole('button', { name: 'Remove Glass burettes' }).click()
+  await page.getByRole('button', { name: 'Remove Surgical Masks' }).click()
   await expect(page.locator('.qrow')).toHaveCount(2)
   await expect(page.locator('.mobile-bar [data-quote-count]')).toHaveText('2')
 
@@ -300,14 +298,14 @@ test('quote list: add from catalogue, count updates, edit and build the message'
     page.waitForEvent('popup'),
     page.getByRole('button', { name: 'Send on WhatsApp' }).click(),
   ])
-  expect(decodeURIComponent(popup.url()).replaceAll('+', ' ')).toContain('Gloves (size M)')
+  expect(decodeURIComponent(popup.url()).replaceAll('+', ' ')).toContain('Medical Examination Gloves (size M)')
   await ctx.close()
 })
 
 test('quote form asks for a name before sending', async ({ page }) => {
-  await page.goto('/products/consumables')
+  await page.goto('/products/infection-control')
   await settle(page)
-  await page.getByRole('button', { name: /Add to quote: Gloves/ }).click()
+  await page.getByRole('button', { name: /Add to quote: Medical Examination Gloves/ }).click()
   await page.goto('/quote')
   await settle(page)
   await page.getByRole('button', { name: 'Send on WhatsApp' }).click()
@@ -319,41 +317,41 @@ test('products filter and search', async ({ page }) => {
   await page.goto('/products')
   await settle(page)
   const visible = page.locator('[data-filter-item]:not([hidden])')
-  await expect(visible).toHaveCount(28)
-  await page.getByRole('button', { name: 'Laboratory', exact: true }).click()
-  await expect(visible).toHaveCount(3)
-  await expect(page).toHaveURL(/dept=laboratory/)
+  await expect(visible).toHaveCount(60)
+  await page.getByRole('button', { name: 'Wound care', exact: true }).click()
+  await expect(visible).toHaveCount(8)
+  await expect(page).toHaveURL(/dept=wound-care/)
   await page.getByRole('button', { name: 'All', exact: true }).click()
-  await page.getByLabel('Search products').fill('autoclave')
-  await expect(visible).toHaveCount(1)
-  await page.getByLabel('Search products').fill('pipettes')
+  await page.getByLabel('Search products').fill('ventilator')
+  await expect(visible).toHaveCount(2)
+  await page.getByLabel('Search products').fill('foley')
   await expect(visible).toHaveCount(1)
   await page.getByLabel('Search products').fill('zzzz')
   await expect(page.getByText(/Nothing matches/)).toBeVisible()
   // A shared filtered link opens filtered
-  await page.goto('/products?dept=theatre')
+  await page.goto('/products?dept=surgical')
   await settle(page)
-  await expect(visible).toHaveCount(7)
+  await expect(visible).toHaveCount(6)
 })
 
 test('home department tabs work with mouse and keyboard', async ({ page }) => {
   await page.goto('/')
   await settle(page)
   const panel = (slug: string) => page.locator(`#panel-${slug}`)
-  await expect(panel('diagnostics')).toBeVisible()
-  await expect(panel('theatre')).toBeHidden()
-  await page.getByRole('tab', { name: /Theatre and Surgery/ }).click()
-  await expect(panel('theatre')).toBeVisible()
-  await expect(panel('diagnostics')).toBeHidden()
+  await expect(panel('infection-control')).toBeVisible()
+  await expect(panel('surgical')).toBeHidden()
+  await page.getByRole('tab', { name: /Surgical Consumables/ }).click()
+  await expect(panel('surgical')).toBeVisible()
+  await expect(panel('infection-control')).toBeHidden()
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: /Wards and Patient Care/ })).toBeFocused()
-  await expect(panel('wards')).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Medical Equipment/ })).toBeFocused()
+  await expect(panel('medical-equipment')).toBeVisible()
 })
 
 test('client-side navigation keeps the header and quote count', async ({ page }) => {
-  await page.goto('/products/consumables')
+  await page.goto('/products/infection-control')
   await settle(page)
-  await page.getByRole('button', { name: /Add to quote: Gloves/ }).click()
+  await page.getByRole('button', { name: /Add to quote: Medical Examination Gloves/ }).click()
   const header = await page.locator('[data-header]').elementHandle()
   await page.locator('.site-nav').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about$/)
@@ -372,7 +370,7 @@ test('mobile menu opens, traps nothing, closes on Escape', async ({ browser }) =
   const button = page.getByRole('button', { name: 'Menu' })
   await button.click()
   await expect(button).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('#site-menu').getByRole('link', { name: 'Sterile services' })).toBeVisible()
+  await expect(page.locator('#site-menu').getByRole('link', { name: 'Wound care' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(button).toHaveAttribute('aria-expanded', 'false')
   await button.click()
@@ -400,7 +398,7 @@ test('hero mark morphs into a red cross on scroll', async ({ page }) => {
   await page.goto('/')
   await page.waitForTimeout(1500)
   const fill = () => page.locator('#hero-mark [data-blade="1"]').getAttribute('fill')
-  expect(await fill()).toBe('#ef5d22')
+  expect(await fill()).toBe('#006b3c')
   await page.mouse.wheel(0, 500)
   await page.waitForTimeout(400)
   expect(await fill()).toBe('#e30613')
@@ -423,20 +421,20 @@ test('department row on phones: active tab centred, marker and rail shown', asyn
   await settle(page)
   const track = page.locator('.depts__tabs')
   await expect(page.locator('.depts__rail')).toBeVisible()
-  await page.getByRole('tab', { name: /Sterile Services and Storage/ }).click()
+  await page.getByRole('tab', { name: /Wound Care Consumables/ }).click()
   await page.waitForTimeout(700)
   const centred = await page.evaluate(() => {
     const t = document.querySelector('.depts__tabs')!.getBoundingClientRect()
-    const a = document.querySelector('#tab-sterile-services')!.getBoundingClientRect()
+    const a = document.querySelector('#tab-wound-care')!.getBoundingClientRect()
     return Math.abs(a.left + a.width / 2 - (t.left + t.width / 2))
   })
   expect(centred).toBeLessThan(24)
   const marker = await page.locator('.depts__tabs .scroller__indicator').boundingBox()
-  const tab = await page.locator('#tab-sterile-services').boundingBox()
+  const tab = await page.locator('#tab-wound-care').boundingBox()
   expect(Math.abs(marker!.x - tab!.x)).toBeLessThan(2)
   expect(Math.abs(marker!.width - tab!.width)).toBeLessThan(2)
   // Each department photo stays inside its circle frame
-  const lens = await page.locator('#panel-sterile-services .dept-panel__lens').boundingBox()
+  const lens = await page.locator('#panel-wound-care .dept-panel__lens').boundingBox()
   expect(lens!.width).toBeLessThan(130)
   await expect(track).toBeVisible()
   await ctx.close()
@@ -476,7 +474,7 @@ test('photos and captions stay inside their boxes on phones', async ({ browser }
   for (const width of [360, 390, 412]) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true })
     const page = await ctx.newPage()
-    for (const path of ['/', '/products', '/products/sterile-services', '/sterile-services']) {
+    for (const path of ['/', '/products', '/products/infection-control', '/products/medical-equipment']) {
       await page.goto(path)
       await settle(page)
       // Load every lazy image before measuring.
